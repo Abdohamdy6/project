@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2161A8">
+  <meta name="description" content="CliniQ Ranking: Student grades, cumulative class rank analysis, target calculator, and residency matching.">
+  <title>{% block title %}CliniQ Ranking{% endblock %}</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ranking.css') }}">
+  <script>
+    (function () {
+      try {
+        var THEMES = ['light', 'dark', 'warm', 'forest', 'mint', 'rose', 'violet', 'ocean', 'amber', 'indigo'];
+        var DARK = { dark: 1, forest: 1, indigo: 1 };
+        var stored = localStorage.getItem('cliniq.theme');
+        var theme = THEMES.indexOf(stored) !== -1 ? stored : 'light';
+        var root = document.documentElement;
+        THEMES.forEach(function (t) { root.classList.remove(t); });
+        root.classList.add(theme);
+        root.classList.toggle('dark', !!DARK[theme]);
+        root.style.colorScheme = DARK[theme] ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body>
+  <header class="top-banner">
+    <div class="top-banner-inner">
+      <a href="/" class="brand-link" aria-label="CliniQ Ranking Home">
+        <span class="cliniq-mark" aria-hidden="true">
+          <span class="cliniq-mark-layer cliniq-mark-deep"></span>
+          <span class="cliniq-mark-layer cliniq-mark-primary"></span>
+          <span class="cliniq-mark-layer cliniq-mark-accent"></span>
+        </span>
+        <span class="brand-wordmark">
+          <span class="brand-title">CliniQ</span>
+          <span class="brand-sub">Ranking</span>
+        </span>
+      </a>
+
+      <nav id="bannerNav" class="banner-nav" aria-label="Primary navigation">
+        <a href="/?mode=search" class="nav-link {{ 'is-active' if active_nav == 'search' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Student Search</span>
+        </a>
+        <a href="/?mode=distance" class="nav-link {{ 'is-active' if active_nav == 'distance' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>How Far I Am</span>
+        </a>
+        <a href="/?mode=need" class="nav-link {{ 'is-active' if active_nav == 'need' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          <span>How Much I Need</span>
+        </a>
+        <a href="/residency?year=2026" class="nav-link {{ 'is-active' if active_nav == 'residency' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v4"/><path d="M14 14h-4"/><path d="M14 18h-4"/><path d="M14 8h-4"/><path d="M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/><path d="M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18"/></svg>
+          <span>Residency Matching</span>
+        </a>
+        <a href="/residency/predict" class="nav-link {{ 'is-active' if active_nav == 'predict' else '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect width="4" height="7" x="7" y="10" rx="1"/><rect width="4" height="12" x="15" y="5" rx="1"/></svg>
+          <span>Residency Prediction</span>
+        </a>
+      </nav>
+
+      <div class="banner-actions">
+        <button id="themeTrigger" type="button" class="theme-trigger tap-target" aria-label="Theme: Light" aria-expanded="false" aria-controls="themePopover">
+          <span id="themeCurrentDot" class="theme-dot" aria-hidden="true"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+
+        <button id="mobileNavToggle" type="button" class="mobile-nav-btn tap-target" aria-label="Toggle navigation" aria-expanded="false" aria-controls="bannerNav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+
+        <div id="themePopover" class="theme-popover" hidden>
+          <p class="theme-popover-title">Color Theme</p>
+          <div id="themeSwatchGrid" class="swatch-grid" role="radiogroup" aria-label="Theme"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="app-footer">
+    <div class="app-footer-inner">
+      <span>© 2026 CliniQ, CliniQ Ranking</span>
+      <div class="footer-links">
+        <a href="/?mode=search" class="footer-link">Student Search</a>
+        <a href="/?mode=distance" class="footer-link">How Far I Am</a>
+        <a href="/?mode=need" class="footer-link">How Much I Need</a>
+        <a href="/residency?year=2026" class="footer-link">Residency Matching</a>
+        <a href="/residency/predict" class="footer-link">Residency Prediction</a>
+      </div>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

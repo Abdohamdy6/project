@@ -1,0 +1,511 @@
+/* Hallmark · stamp: 2026-12-01 · shape: app screen · redesign: full · genre: modern-minimal · theme: CliniQ (by request) · posture: restrained · surface: absolute · nav: cliniq-top-header · footer: cliniq-footer · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: resolved, full English typography triad, tinted CliniQ canvas over white card boxes, and 8+4 SectionBanner hero bento */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans Variable';
+  src: url('/static/fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('/static/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: 'Inter Variable', 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* CliniQ SectionBanner & Streak Companion gradients */
+  --hero-gradient: linear-gradient(135deg, hsl(var(--primary-700)) 0%, hsl(var(--primary-800)) 100%);
+  --companion-gradient: linear-gradient(135deg, hsl(var(--primary-800)) 0%, hsl(var(--primary-900)) 100%);
+  --hero-glass: 0 0% 100% / 0.14;
+  --hero-glass-hover: 0 0% 100% / 0.22;
+  --hero-glass-border: 0 0% 100% / 0.24;
+  --hero-ink-muted: 0 0% 100% / 0.82;
+  --hero-tile-bg: 0 0% 100% / 0.1;
+  --tile-bg: hsl(var(--muted) / 0.55);
+  --table-row-hover: hsl(var(--muted) / 0.6);
+
+  /* Spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  /* Radii & chrome */
+  --radius: 0.5rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-card: 1rem;
+  --radius-pill: 9999px;
+  --banner-height: 4rem;
+
+  /* Motion */
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+
+  /* Product semantic vocabulary (CliniQ tailwind.config.ts) */
+  --correct: 142 71% 29%;
+  --correct-bg: 141 84% 93%;
+  --correct-fg: 143 64% 24%;
+  --incorrect: 0 74% 42%;
+  --incorrect-bg: 0 93% 94%;
+  --incorrect-fg: 0 70% 35%;
+  --omitted: 38 92% 33%;
+  --omitted-bg: 48 96% 89%;
+  --omitted-fg: 32 81% 29%;
+  --flame-accent: 38 92% 50%;
+
+  /* Academic year row tints (light-surface default) */
+  --year-1-bg: 192 65% 96%;
+  --year-2-bg: 36 85% 96%;
+  --year-3-bg: 258 60% 96%;
+  --year-4-bg: 218 75% 96%;
+  --year-5-bg: 168 55% 95%;
+  --row-total-bg: 142 60% 94%;
+  --row-rank-bg: 336 65% 96%;
+  --chart-paper: 0 0% 100%;
+  --chart-caption-ink: 215 25% 15%;
+  --banner-ink: 0 0% 100%;
+  --banner-ink-soft: 0 0% 100% / 0.84;
+  --banner-ink-deep: 0 0% 100% / 0.8;
+  --banner-border: 0 0% 100% / 0.16;
+  --banner-border-strong: 0 0% 100% / 0.45;
+  --banner-glass: 0 0% 100% / 0.14;
+  --banner-hover: 0 0% 100% / 0.22;
+  --banner-active: 0 0% 100% / 0.26;
+  --shadow-subtle: 0 1px 2px hsl(215 25% 15% / 0.05);
+  --shadow-card: 0 1px 3px hsl(215 25% 15% / 0.05), 0 6px 20px -8px hsl(215 25% 15% / 0.06);
+  --shadow-popover: 0 12px 28px hsl(215 30% 8% / 0.18);
+  --shadow-drawer: 0 8px 20px hsl(215 30% 8% / 0.22);
+}
+
+:root,
+:root.light {
+  color-scheme: light;
+  --primary-50: 213 73% 97%;
+  --primary-100: 216 63% 94%;
+  --primary-200: 213 61% 86%;
+  --primary-300: 210 65% 74%;
+  --primary-400: 210 64% 60%;
+  --primary-500: 210 61% 44%;
+  --primary-600: 212 67% 39%;
+  --primary-700: 212 66% 32%;
+  --primary-800: 212 61% 28%;
+  --primary-900: 211 60% 23%;
+  --primary-950: 212 58% 15%;
+  --primary: var(--primary-500);
+  --primary-foreground: 0 0% 100%;
+
+  --canvas: 213 38% 95%;
+  --background: 210 33% 98%;
+  --foreground: 215 25% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 215 25% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 215 25% 15%;
+  --muted: 210 40% 95%;
+  --muted-foreground: 215 16% 42%;
+  --accent: 210 40% 94%;
+  --accent-foreground: 215 25% 15%;
+  --secondary: 210 40% 95%;
+  --secondary-foreground: 215 25% 20%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 32% 88%;
+  --input: 214 32% 86%;
+  --ring: var(--primary-500);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --primary-50: 194 52% 93%;
+  --primary-100: 194 48% 86%;
+  --primary-200: 193 45% 76%;
+  --primary-300: 192 50% 66%;
+  --primary-400: 192 55% 50%;
+  --primary-500: 192 62% 36%;
+  --primary-600: 193 66% 30%;
+  --primary-700: 194 68% 25%;
+  --primary-800: 195 64% 21%;
+  --primary-900: 196 60% 17%;
+  --primary-950: 197 56% 12%;
+  --primary: var(--primary-500);
+  --primary-foreground: 0 0% 100%;
+
+  --canvas: 222 28% 8%;
+  --background: 222 24% 11%;
+  --foreground: 210 20% 92%;
+  --card: 222 22% 14%;
+  --card-foreground: 210 20% 92%;
+  --popover: 222 22% 15%;
+  --popover-foreground: 210 20% 92%;
+  --muted: 220 16% 20%;
+  --muted-foreground: 215 15% 68%;
+  --accent: 220 16% 22%;
+  --accent-foreground: 210 20% 92%;
+  --secondary: 220 16% 20%;
+  --secondary-foreground: 210 20% 92%;
+  --destructive: 0 62% 46%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 14% 24%;
+  --input: 220 14% 28%;
+  --ring: var(--primary-400);
+
+  --correct-bg: 145 45% 18%;
+  --correct-fg: 142 68% 72%;
+  --incorrect-bg: 0 46% 20%;
+  --incorrect-fg: 0 78% 78%;
+  --omitted-bg: 38 50% 19%;
+  --omitted-fg: 43 90% 72%;
+
+  --year-1-bg: 195 30% 17%;
+  --year-2-bg: 34 26% 17%;
+  --year-3-bg: 256 24% 18%;
+  --year-4-bg: 216 28% 18%;
+  --year-5-bg: 170 28% 17%;
+  --row-total-bg: 145 28% 18%;
+  --row-rank-bg: 332 24% 18%;
+  --shadow-subtle: 0 1px 2px hsl(222 40% 4% / 0.35);
+}
+
+:root.warm {
+  color-scheme: light;
+  --primary-50: 47 36% 95%;
+  --primary-100: 47 31% 88%;
+  --primary-200: 46 32% 77%;
+  --primary-300: 44 31% 64%;
+  --primary-400: 40 30% 52%;
+  --primary-500: 36 32% 40%;
+  --primary-600: 33 33% 34%;
+  --primary-700: 30 33% 28%;
+  --primary-800: 27 31% 24%;
+  --primary-900: 24 28% 20%;
+  --primary-950: 23 30% 14%;
+  --primary: var(--primary-500);
+  --primary-foreground: 45 44% 97%;
+
+  --canvas: 46 28% 84%;
+  --background: 47 31% 88%;
+  --foreground: 30 25% 18%;
+  --card: 45 40% 94%;
+  --card-foreground: 30 25% 18%;
+  --popover: 45 44% 95%;
+  --popover-foreground: 30 25% 18%;
+  --muted: 46 28% 82%;
+  --muted-foreground: 36 18% 36%;
+  --accent: 46 30% 84%;
+  --accent-foreground: 30 25% 18%;
+  --secondary: 46 28% 84%;
+  --secondary-foreground: 30 25% 20%;
+  --destructive: 0 62% 42%;
+  --destructive-foreground: 45 44% 95%;
+  --border: 42 24% 74%;
+  --input: 42 24% 72%;
+  --ring: var(--primary-500);
+  --chart-paper: 45 44% 97%;
+  --chart-caption-ink: 30 25% 18%;
+}
+
+:root.mint {
+  color-scheme: light;
+  --primary-50: 150 52% 96%;
+  --primary-100: 150 48% 90%;
+  --primary-200: 150 44% 80%;
+  --primary-300: 151 44% 66%;
+  --primary-400: 152 48% 50%;
+  --primary-500: 155 64% 31%;
+  --primary-600: 156 66% 29%;
+  --primary-700: 158 68% 24%;
+  --primary-800: 159 64% 20%;
+  --primary-900: 160 60% 16%;
+  --primary-950: 162 58% 10%;
+  --primary: var(--primary-500);
+  --primary-foreground: 0 0% 100%;
+
+  --canvas: 150 32% 94%;
+  --background: 150 38% 97%;
+  --foreground: 155 25% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 155 25% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 155 25% 14%;
+  --muted: 150 32% 94%;
+  --muted-foreground: 152 14% 40%;
+  --accent: 150 34% 93%;
+  --accent-foreground: 155 25% 14%;
+  --secondary: 150 32% 94%;
+  --secondary-foreground: 155 25% 18%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 150 24% 86%;
+  --input: 150 24% 84%;
+  --ring: var(--primary-500);
+}
+
+:root.rose {
+  color-scheme: light;
+  --primary-50: 345 82% 97%;
+  --primary-100: 345 78% 94%;
+  --primary-200: 344 70% 87%;
+  --primary-300: 344 68% 75%;
+  --primary-400: 345 68% 61%;
+  --primary-500: 345 66% 46%;
+  --primary-600: 344 70% 40%;
+  --primary-700: 343 70% 33%;
+  --primary-800: 342 64% 28%;
+  --primary-900: 341 58% 23%;
+  --primary-950: 340 56% 15%;
+  --primary: var(--primary-500);
+  --primary-foreground: 0 0% 100%;
+
+  --canvas: 344 40% 95%;
+  --background: 345 60% 98%;
+  --foreground: 340 22% 16%;
+  --card: 0 0% 100%;
+  --card-foreground: 340 22% 16%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 340 22% 16%;
+  --muted: 344 40% 95%;
+  --muted-foreground: 340 12% 44%;
+  --accent: 344 44% 94%;
+  --accent-foreground: 340 22% 16%;
+  --secondary: 344 40% 95%;
+  --secondary-foreground: 340 22% 20%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 344 30% 88%;
+  --input: 344 30% 86%;
+  --ring: var(--primary-500);
+}
+
+:root.violet {
+  color-scheme: light;
+  --primary-50: 272 70% 97%;
+  --primary-100: 272 64% 95%;
+  --primary-200: 273 56% 88%;
+  --primary-300: 273 56% 78%;
+  --primary-400: 272 56% 66%;
+  --primary-500: 272 54% 50%;
+  --primary-600: 272 56% 43%;
+  --primary-700: 273 56% 36%;
+  --primary-800: 272 50% 30%;
+  --primary-900: 271 46% 24%;
+  --primary-950: 270 44% 16%;
+  --primary: var(--primary-500);
+  --primary-foreground: 0 0% 100%;
+
+  --canvas: 272 40% 95%;
+  --background: 272 50% 98%;
+  --foreground: 270 22% 16%;
+  --card: 0 0% 100%;
+  --card-foreground: 270 22% 16%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 270 22% 16%;
+  --muted: 272 40% 95%;
+  --muted-foreground: 270 12% 44%;
+  --accent: 272 42% 94%;
+  --accent-foreground: 270 22% 16%;
+  --secondary: 272 40% 95%;
+  --secondary-foreground: 270 22% 20%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 272 30% 89%;
+  --input: 272 30% 87%;
+  --ring: var(--primary-500);
+}
+
+:root.ocean {
+  color-scheme: light;
+  --primary-50: 198 72% 96%;
+  --primary-100: 198 66% 90%;
+  --primary-200: 198 60% 80%;
+  --primary-300: 199 58% 66%;
+  --primary-400: 200 56% 50%;
+  --primary-500: 201 64% 37%;
+  --primary-600: 202 68% 31%;
+  --primary-700: 203 66% 26%;
+  --primary-800: 204 60% 22%;
+  --primary-900: 205 54% 18%;
+  --primary-950: 206 52% 12%;
+  --primary: var(--primary-500);
+  --primary-foreground: 0 0% 100%;
+
+  --canvas: 200 40% 94%;
+  --background: 198 55% 97%;
+  --foreground: 205 28% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 205 28% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 205 28% 15%;
+  --muted: 200 40% 94%;
+  --muted-foreground: 202 16% 42%;
+  --accent: 199 42% 93%;
+  --accent-foreground: 205 28% 15%;
+  --secondary: 200 40% 94%;
+  --secondary-foreground: 205 28% 19%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 200 32% 86%;
+  --input: 200 32% 84%;
+  --ring: var(--primary-500);
+}
+
+:root.amber {
+  color-scheme: light;
+  --primary-50: 44 90% 96%;
+  --primary-100: 44 84% 88%;
+  --primary-200: 42 80% 76%;
+  --primary-300: 40 76% 62%;
+  --primary-400: 38 74% 48%;
+  --primary-500: 36 80% 34%;
+  --primary-600: 34 82% 30%;
+  --primary-700: 30 80% 26%;
+  --primary-800: 27 72% 22%;
+  --primary-900: 24 64% 18%;
+  --primary-950: 22 60% 12%;
+  --primary: var(--primary-500);
+  --primary-foreground: 0 0% 100%;
+
+  --canvas: 42 50% 93%;
+  --background: 44 65% 97%;
+  --foreground: 30 30% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 30 30% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 30 30% 15%;
+  --muted: 42 50% 94%;
+  --muted-foreground: 34 22% 40%;
+  --accent: 42 54% 92%;
+  --accent-foreground: 30 30% 15%;
+  --secondary: 42 50% 93%;
+  --secondary-foreground: 30 30% 19%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 42 40% 85%;
+  --input: 42 40% 83%;
+  --ring: var(--primary-500);
+}
+
+:root.forest {
+  color-scheme: dark;
+  --primary-50: 150 44% 92%;
+  --primary-100: 150 42% 84%;
+  --primary-200: 150 40% 72%;
+  --primary-300: 151 42% 58%;
+  --primary-400: 152 48% 44%;
+  --primary-500: 154 58% 32%;
+  --primary-600: 156 62% 27%;
+  --primary-700: 158 64% 23%;
+  --primary-800: 159 60% 19%;
+  --primary-900: 160 56% 16%;
+  --primary-950: 162 54% 11%;
+  --primary: var(--primary-500);
+  --primary-foreground: 0 0% 100%;
+
+  --canvas: 155 26% 7%;
+  --background: 155 22% 9%;
+  --foreground: 150 14% 90%;
+  --card: 155 20% 12%;
+  --card-foreground: 150 14% 90%;
+  --popover: 155 20% 13%;
+  --popover-foreground: 150 14% 90%;
+  --muted: 152 14% 18%;
+  --muted-foreground: 150 12% 65%;
+  --accent: 152 14% 20%;
+  --accent-foreground: 150 14% 90%;
+  --secondary: 152 14% 18%;
+  --secondary-foreground: 150 14% 90%;
+  --destructive: 0 62% 46%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 152 12% 22%;
+  --input: 152 12% 26%;
+  --ring: var(--primary-400);
+
+  --correct-bg: 145 45% 18%;
+  --correct-fg: 142 68% 72%;
+  --incorrect-bg: 0 46% 20%;
+  --incorrect-fg: 0 78% 78%;
+  --omitted-bg: 38 50% 19%;
+  --omitted-fg: 43 90% 72%;
+
+  --year-1-bg: 192 26% 16%;
+  --year-2-bg: 36 22% 16%;
+  --year-3-bg: 256 20% 17%;
+  --year-4-bg: 216 24% 17%;
+  --year-5-bg: 156 28% 16%;
+  --row-total-bg: 145 30% 18%;
+  --row-rank-bg: 332 22% 17%;
+  --shadow-subtle: 0 1px 2px hsl(155 40% 3% / 0.35);
+}
+
+:root.indigo {
+  color-scheme: dark;
+  --primary-50: 246 60% 94%;
+  --primary-100: 246 56% 88%;
+  --primary-200: 247 54% 80%;
+  --primary-300: 247 56% 70%;
+  --primary-400: 248 56% 60%;
+  --primary-500: 248 54% 48%;
+  --primary-600: 248 56% 42%;
+  --primary-700: 249 56% 36%;
+  --primary-800: 250 52% 30%;
+  --primary-900: 251 48% 24%;
+  --primary-950: 252 46% 16%;
+  --primary: var(--primary-500);
+  --primary-foreground: 0 0% 100%;
+
+  --canvas: 245 32% 7%;
+  --background: 245 28% 10%;
+  --foreground: 240 18% 92%;
+  --card: 245 26% 13%;
+  --card-foreground: 240 18% 92%;
+  --popover: 245 26% 14%;
+  --popover-foreground: 240 18% 92%;
+  --muted: 244 20% 20%;
+  --muted-foreground: 240 14% 68%;
+  --accent: 244 22% 22%;
+  --accent-foreground: 240 18% 92%;
+  --secondary: 244 20% 20%;
+  --secondary-foreground: 240 18% 92%;
+  --destructive: 0 62% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 244 18% 24%;
+  --input: 244 18% 28%;
+  --ring: var(--primary-400);
+
+  --correct-bg: 145 45% 18%;
+  --correct-fg: 142 68% 72%;
+  --incorrect-bg: 0 46% 20%;
+  --incorrect-fg: 0 78% 78%;
+  --omitted-bg: 38 50% 19%;
+  --omitted-fg: 43 90% 72%;
+
+  --year-1-bg: 195 26% 17%;
+  --year-2-bg: 36 22% 17%;
+  --year-3-bg: 256 26% 18%;
+  --year-4-bg: 218 28% 18%;
+  --year-5-bg: 170 26% 17%;
+  --row-total-bg: 145 28% 18%;
+  --row-rank-bg: 332 24% 18%;
+  --shadow-subtle: 0 1px 2px hsl(245 40% 3% / 0.35);
+}

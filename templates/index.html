@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if mode == 'need' %}How Much I Need | CliniQ Ranking
+  {% elif mode == 'distance' %}How Far I Am | CliniQ Ranking
+  {% else %}Student Search | CliniQ Ranking{% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="hero-bento">
+    <section class="hero-banner" aria-label="Workspace overview">
+      <svg class="hero-geometry" viewBox="0 0 800 280" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <g fill="none" stroke="currentColor">
+          <circle cx="716" cy="110" r="168" stroke-width="1" opacity="0.08"/>
+          <circle cx="716" cy="110" r="118" stroke-width="1" opacity="0.12"/>
+          <polygon points="692,48 738,74 738,128 692,154 646,128 646,74" fill="currentColor" fill-opacity="0.06" stroke-width="1.25" opacity="0.14"/>
+          <polyline points="0,242 220,242 236,232 248,242 268,242 278,256 290,192 302,266 314,242 344,242 358,230 374,242 800,242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.14"/>
+        </g>
+      </svg>
+
+      <div class="hero-layer">
+        <div class="hero-pills">
+          <span class="hero-pill">CUMULATIVE ANALYTICS</span>
+          <span class="hero-pill tabular">5TH YEAR WORK {{ cohort_stats.work_max }}</span>
+          <span class="hero-pill tabular">TOTAL SCALE {{ cohort_stats.grand_max }}</span>
+        </div>
+
+        {% if mode == 'need' %}
+          <div>
+            <h1 class="hero-title">How Much I Need</h1>
+            <p class="hero-subtitle">Calculate the full 5th-year score needed out of 1245 marks (including coursework and remaining exams) to reach your target cumulative percentage.</p>
+          </div>
+        {% elif mode == 'distance' %}
+          <div>
+            <h1 class="hero-title">How Far I Am</h1>
+            <p class="hero-subtitle">Measure the exact point gap between your current cumulative rank and your target rank across the cohort.</p>
+          </div>
+        {% else %}
+          <div>
+            <h1 class="hero-title">Student Grade Search</h1>
+            <p class="hero-subtitle">Inspect five-year academic grades, itemized 5th-year coursework, cumulative class rank, and progress charts by Student ID.</p>
+          </div>
+        {% endif %}
+
+        <dl class="hero-kpis">
+          <div class="hero-kpi">
+            <dt>Current Max</dt>
+            <dd class="tabular">{{ cohort_stats.current_max }}</dd>
+          </div>
+          <div class="hero-kpi">
+            <dt>Remaining Marks</dt>
+            <dd class="tabular">{{ cohort_stats.remaining_max }}</dd>
+          </div>
+          <div class="hero-kpi">
+            <dt>Ranked Students</dt>
+            <dd class="tabular">{{ cohort_stats.ranked_students }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-actions">
+        <a href="/?mode=search" class="btn btn-sm tap-target {{ 'btn-hero-white' if mode == 'search' else 'btn-hero-glass' }}">Student Search</a>
+        <a href="/?mode=distance" class="btn btn-sm tap-target {{ 'btn-hero-white' if mode == 'distance' else 'btn-hero-glass' }}">How Far I Am</a>
+        <a href="/?mode=need" class="btn btn-sm tap-target {{ 'btn-hero-white' if mode == 'need' else 'btn-hero-glass' }}">How Much I Need</a>
+        <a href="/residency/predict" class="btn btn-sm btn-hero-glass tap-target">Predict Residency</a>
+      </div>
+    </section>
+
+    <aside class="companion-card" aria-label="Cohort summary">
+      <svg class="hero-geometry" viewBox="0 0 400 340" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+        <g fill="none" stroke="currentColor">
+          <circle cx="348" cy="48" r="108" stroke-width="1" opacity="0.1"/>
+          <circle cx="348" cy="48" r="72" stroke-width="1" opacity="0.14"/>
+          <polygon points="328,12 372,38 372,88 328,114 284,88 284,38" stroke-width="1.2" opacity="0.16"/>
+        </g>
+      </svg>
+
+      <div class="hero-layer">
+        <div>
+          <span class="hero-pill">COHORT OVERVIEW</span>
+          <h2 class="companion-title" style="margin-top: var(--space-xs);">Academic Scale Snapshot</h2>
+          <p class="companion-sub">Updated with 5th-year coursework totals</p>
+        </div>
+
+        <div class="companion-grid">
+          <div class="companion-cell">
+            <span class="companion-label">Students</span>
+            <span class="companion-val tabular">{{ cohort_stats.total_students }}</span>
+          </div>
+          <div class="companion-cell">
+            <span class="companion-label">Top Score</span>
+            <span class="companion-val tabular">{{ cohort_stats.top_total }}</span>
+          </div>
+          <div class="companion-cell">
+            <span class="companion-label">5th Work</span>
+            <span class="companion-val tabular">{{ cohort_stats.work_max }} pts</span>
+          </div>
+          <div class="companion-cell">
+            <span class="companion-label">5th Total</span>
+            <span class="companion-val tabular">1245 pts</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="/residency?year=2026" class="btn btn-sm btn-hero-glass tap-target" style="width: 100%;">Explore 2026 Residencies</a>
+      </div>
+    </aside>
+  </div>
+
+  {% if mode == 'need' %}
+    <section class="panel" aria-label="Target score calculator">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Target Cumulative Calculator</h2>
+          <p class="panel-subtitle">Enter your Student ID and desired cumulative percentage out of {{ cohort_stats.grand_max }} marks to calculate your full 5th-year target (out of 1245).</p>
+        </div>
+        <span class="mono-badge tabular">5TH YEAR: 1245 PTS</span>
+      </div>
+      <form class="query-form" method="POST" action="/?mode=need">
+        <div class="field-group">
+          <label class="field-label" for="needStudentId">Student ID</label>
+          <input id="needStudentId" class="field-input tabular" type="text" name="student_id" value="{{ student_id or '' }}" placeholder="Enter Student ID" required autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="targetPct">Target Cumulative %</label>
+          <input id="targetPct" class="field-input tabular" type="number" name="target_percentage" value="{{ target_percentage_input or '' }}" step="0.01" min="0" max="100" placeholder="e.g. 85.00" required>
+        </div>
+        <button type="submit" class="btn btn-primary tap-target">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+          <span>Calculate Required</span>
+        </button>
+      </form>
+    </section>
+
+    {% if need_result %}
+      <section class="panel" aria-label="Required 5th year analysis">
+        <div class="student-heading-row">
+          <h2 class="student-name" dir="auto">{{ need_result['student_name'] }}</h2>
+          <span class="mono-badge tabular">CURRENT TOTAL {{ need_result['current_total_score'] }} / {{ cohort_stats.current_max }}</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-box">
+            <span class="compare-label">Current Cumulative %</span>
+            <span class="compare-value tabular">{{ need_result['current_percentage'] }}%</span>
+          </div>
+
+          <div class="compare-delta {% if need_result['already_achieved'] %}delta-neutral{% elif need_result['required_remaining_percentage'] <= 100 %}delta-positive{% else %}delta-negative{% endif %} tabular">
+            {% if need_result['already_achieved'] %}
+              Target Achieved
+            {% elif need_result['required_remaining_percentage'] > 100 %}
+              Exceeds Max ({{ need_result['max_possible_percentage'] }}%)
+            {% else %}
+              Need {{ need_result['required_5th_year_score'] }} / {{ need_result['fifth_year_total_max'] }} ({{ need_result['required_5th_year_percentage'] }}%)
+            {% endif %}
+          </div>
+
+          <div class="compare-box">
+            <span class="compare-label">Target Cumulative %</span>
+            <span class="compare-value tabular">{{ need_result['target_percentage'] }}%</span>
+          </div>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-item">
+            <span class="stat-label">Full 5th Year Needed (of 1245)</span>
+            <span class="stat-value is-accent tabular">{{ need_result['required_5th_year_score'] }} ({{ need_result['required_5th_year_percentage'] }}%)</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">5th Work Earned (of {{ need_result['fifth_year_work_max'] }})</span>
+            <span class="stat-value tabular">{{ need_result['fifth_year_work_score'] }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Remaining Needed (of {{ need_result['remaining_5th_year_max'] }})</span>
+            <span class="stat-value tabular">{{ need_result['required_remaining_score'] }} ({{ need_result['required_remaining_percentage'] }}%)</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Years 1 to 4 (of {{ need_result['first_four_years_max'] }})</span>
+            <span class="stat-value tabular">{{ need_result['first_four_years_score'] }}</span>
+          </div>
+        </div>
+
+        {% if need_result['already_achieved'] %}
+          <div class="status-callout is-success">
+            Target cumulative percentage <strong class="tabular">{{ need_result['target_percentage'] }}%</strong> is already secured. Your cumulative total through 5th-year coursework (<strong class="tabular">{{ need_result['current_total_score'] }}</strong>) already exceeds <strong class="tabular">{{ need_result['required_total_score'] }}</strong>.
+          </div>
+        {% elif need_result['required_remaining_percentage'] > 100 %}
+          <div class="status-callout is-danger">
+            Reaching <strong class="tabular">{{ need_result['target_percentage'] }}%</strong> requires a full 5th-year total of <strong class="tabular">{{ need_result['required_5th_year_score'] }} / 1245</strong> (<strong class="tabular">{{ need_result['required_5th_year_percentage'] }}%</strong> of 5th year), meaning <strong class="tabular">{{ need_result['required_remaining_score'] }}</strong> marks out of <strong class="tabular">{{ need_result['remaining_5th_year_max'] }}</strong> remaining marks (<strong class="tabular">{{ need_result['required_remaining_percentage'] }}%</strong>), which exceeds the maximum possible cumulative score (<strong class="tabular">{{ need_result['max_possible_percentage'] }}%</strong>).
+          </div>
+        {% elif need_result['projected_5th_year_percentage'] < 60 %}
+          <div class="status-callout is-danger">
+            This cumulative target corresponds to a full 5th-year total of <strong class="tabular">{{ need_result['required_5th_year_score'] }} / 1245</strong> (<strong class="tabular">{{ need_result['required_5th_year_percentage'] }}%</strong>) and <strong class="tabular">{{ need_result['required_remaining_score'] }} / {{ need_result['remaining_5th_year_max'] }}</strong> remaining (<strong class="tabular">{{ need_result['required_remaining_percentage'] }}%</strong>), which falls below the 60% 5th-year passing threshold.
+          </div>
+        {% else %}
+          <div class="status-callout is-success">
+            To reach <strong class="tabular">{{ need_result['target_percentage'] }}%</strong> cumulative, you need <strong class="tabular">{{ need_result['required_5th_year_score'] }} / 1245</strong> total in 5th year (<strong class="tabular">{{ need_result['required_5th_year_percentage'] }}%</strong> of 5th year). With <strong class="tabular">{{ need_result['fifth_year_work_score'] }} / {{ need_result['fifth_year_work_max'] }}</strong> already earned in coursework, you need <strong class="tabular">{{ need_result['required_remaining_score'] }} / {{ need_result['remaining_5th_year_max'] }}</strong> (<strong class="tabular">{{ need_result['required_remaining_percentage'] }}%</strong>) in the remaining exams.
+          </div>
+        {% endif %}
+
+        {% if need_result['need_plot_url'] %}
+          <figure class="chart-figure">
+            <figcaption class="chart-caption">5th Year &amp; Remaining Marks Breakdown</figcaption>
+            <img class="chart-img" src="data:image/png;base64,{{ need_result['need_plot_url'] }}" alt="5th Year and Remaining Marks Breakdown Chart">
+          </figure>
+        {% endif %}
+      </section>
+    {% elif need_searched %}
+      <div class="alert-error" role="alert">Student not found, incomplete grades, or invalid target percentage.</div>
+    {% endif %}
+
+  {% elif mode == 'distance' %}
+    <section class="panel" aria-label="Rank distance calculator">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Rank Distance Analysis</h2>
+          <p class="panel-subtitle">Compare your cumulative score against any target rank in the cohort.</p>
+        </div>
+        <span class="mono-badge tabular">SCALE {{ cohort_stats.current_max }} PTS</span>
+      </div>
+      <form class="query-form" method="POST" action="/?mode=distance">
+        <div class="field-group">
+          <label class="field-label" for="distStudentId">Student ID</label>
+          <input id="distStudentId" class="field-input tabular" type="text" name="student_id" value="{{ student_id or '' }}" placeholder="Enter Student ID" required autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="targetRank">Target Rank</label>
+          <input id="targetRank" class="field-input tabular" type="number" name="target_rank" value="{{ target_rank_input or '' }}" min="1" placeholder="e.g. 100" required>
+        </div>
+        <button type="submit" class="btn btn-primary tap-target">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Calculate Distance</span>
+        </button>
+      </form>
+    </section>
+
+    {% if distance_result %}
+      <section class="panel" aria-label="Distance analysis result">
+        <div class="student-heading-row">
+          <h2 class="student-name" dir="auto">{{ distance_result['student_name'] }}</h2>
+          <span class="mono-badge tabular">CUMULATIVE BASE {{ cohort_stats.current_max }}</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-box">
+            <span class="compare-label">Current Rank</span>
+            <span class="compare-value tabular">#{{ distance_result['current_rank'] }}</span>
+          </div>
+
+          <div class="compare-delta {% if distance_result['points_needed'] > 0 %}delta-negative{% elif distance_result['points_needed'] == 0 %}delta-neutral{% else %}delta-positive{% endif %} tabular">
+            {% if distance_result['points_needed'] > 0 %}
+              {{ distance_result['points_needed'] }} Marks Behind
+            {% elif distance_result['points_needed'] == 0 %}
+              At Target Rank
+            {% else %}
+              {{ distance_result['points_needed']|abs }} Marks Ahead
+            {% endif %}
+          </div>
+
+          <div class="compare-box">
+            <span class="compare-label">Target Rank</span>
+            <span class="compare-value tabular">#{{ distance_result['target_rank'] }}</span>
+          </div>
+        </div>
+
+        {% if distance_result['points_needed'] > 0 %}
+          <div class="status-callout is-warning">
+            The gap between your current rank (<strong class="tabular">#{{ distance_result['current_rank'] }}</strong>) and target rank (<strong class="tabular">#{{ distance_result['target_rank'] }}</strong>) is <strong class="tabular">{{ distance_result['points_needed'] }}</strong> marks.
+          </div>
+        {% elif distance_result['points_needed'] == 0 %}
+          <div class="status-callout is-success">
+            You are currently matched at target rank <strong class="tabular">#{{ distance_result['target_rank'] }}</strong>.
+          </div>
+        {% else %}
+          <div class="status-callout is-success">
+            You are ahead of target rank <strong class="tabular">#{{ distance_result['target_rank'] }}</strong> by <strong class="tabular">{{ distance_result['points_needed']|abs }}</strong> marks.
+          </div>
+        {% endif %}
+      </section>
+    {% elif distance_searched %}
+      <div class="alert-error" role="alert">Student not found, incomplete grades, or invalid target rank.</div>
+    {% endif %}
+
+  {% else %}
+    <section class="panel" aria-label="Search student by ID">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Look Up Academic Record</h2>
+          <p class="panel-subtitle">Enter any cohort Student ID to load cumulative grades, 5th-year coursework marks, and score visualizations.</p>
+        </div>
+        <span class="mono-badge tabular">ID LOOKUP</span>
+      </div>
+      <form class="query-form" method="POST" action="/?mode=search">
+        <div class="field-group">
+          <label class="field-label" for="searchStudentId">Student ID</label>
+          <input id="searchStudentId" class="field-input tabular" type="text" name="student_id" value="{{ student_id or '' }}" placeholder="Enter Student ID" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-primary tap-target">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Search Record</span>
+        </button>
+      </form>
+    </section>
+
+    {% if result %}
+      <section class="panel" aria-label="Student grade summary">
+        <div class="student-heading-row">
+          <h2 class="student-name" dir="auto">{{ result['NAME'] }}</h2>
+          <span class="mono-badge tabular">ID {{ result['ID'] }}</span>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-item">
+            <span class="stat-label">Total Rank</span>
+            <span class="stat-value is-accent tabular">
+              {% if result.get('TOTAL RANK', '-') != '-' %}#{{ result.get('TOTAL RANK') }}{% else %}-{% endif %}
+            </span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Percentage</span>
+            <span class="stat-value tabular">{{ result.get('PERCENTAGE', '-') }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Total (of {{ cohort_stats.current_max }})</span>
+            <span class="stat-value tabular">{{ result.get('TOTAL', '-') }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">5th Work (of {{ cohort_stats.work_max }})</span>
+            <span class="stat-value tabular">{{ result.get('FIFTH YEAR WORK', '-') }}</span>
+          </div>
+          {% if percentile is not none %}
+          <div class="stat-item">
+            <span class="stat-label">Class Percentile</span>
+            <span class="stat-value tabular">{{ percentile }}th</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="table-wrap-compact">
+          <h3 class="section-heading">Academic Breakdown</h3>
+          <div class="table-frame is-compact">
+            <div class="data-scroll-x">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Subject / Metric</th>
+                    <th style="text-align: center;">Score / Rank</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for key, value in result.items() %}
+                    {% if key != 'ID' and key != 'NAME' %}
+                      {% set key_upper = key.upper().strip() %}
+                      {% if key_upper in ['FIRST YEAR', 'LONG FIRST YEAR', 'RESEARCH STEP I', 'COMMUNICATION STEP I', 'PROFESSIONALISM STEP I'] %}
+                        {% set row_cls = 'row-first-year' %}
+                      {% elif key_upper in ['SECOND YEAR', 'LONG SECOND YEAR', 'RESEARCH STEP II', 'COMMUNICATION STEP II', 'PROFESSIONALISM STEP II'] %}
+                        {% set row_cls = 'row-second-year' %}
+                      {% elif key_upper in ['THIRD YEAR', 'LONG THIRD YEAR', 'RESEARCH STEP III', 'COMMUNICATION STEP III', 'PROFESSIONALISM STEP III'] %}
+                        {% set row_cls = 'row-third-year' %}
+                      {% elif key_upper in ['FOURTH YEAR', 'LONG FOURTH YEAR', 'RESEARCH STEP IIII', 'COMMUNICATION STEP IIII', 'PROFESSIONALISM STEP IIII'] %}
+                        {% set row_cls = 'row-fourth-year' %}
+                      {% elif key_upper in ['OB/GYN', 'PEDIATRICS', 'PEDIATRIC SURGERY', 'ORTHOPEDICS', 'ANESTHESIA & ICU', 'OPHTHALMOLOGY', 'ENT', 'EMERGENCY MEDICINE & TOXICOLOGY', 'FAMILY MEDICINE', 'FIFTH YEAR WORK'] %}
+                        {% set row_cls = 'row-fifth-year' %}
+                      {% elif key_upper in ['TOTAL', 'TOTAL RANK', '%', 'PERCENTAGE'] %}
+                        {% set row_cls = 'row-totals' %}
+                      {% elif 'RANK' in key_upper %}
+                        {% set row_cls = 'row-rank' %}
+                      {% else %}
+                        {% set row_cls = '' %}
+                      {% endif %}
+                      <tr class="{{ row_cls }}">
+                        <td class="subject-cell">{{ key }}</td>
+                        <td class="mark-cell tabular">{{ value }}</td>
+                      </tr>
+                    {% endif %}
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {% if plot_url or rank_progress_url or remaining_plot_url %}
+        <section class="charts-stack" aria-label="Performance charts">
+          {% if plot_url %}
+            <figure class="chart-figure">
+              <figcaption class="chart-caption">Student Score Distribution</figcaption>
+              <img class="chart-img" src="data:image/png;base64,{{ plot_url }}" alt="Student Score Distribution Chart">
+            </figure>
+          {% endif %}
+
+          {% if rank_progress_url %}
+            <figure class="chart-figure">
+              <figcaption class="chart-caption">Cumulative Rank Progress</figcaption>
+              <img class="chart-img" src="data:image/png;base64,{{ rank_progress_url }}" alt="Cumulative Rank Progress Chart">
+            </figure>
+          {% endif %}
+
+          {% if remaining_plot_url %}
+            <figure class="chart-figure">
+              <figcaption class="chart-caption">5th Year &amp; Remaining Marks Analysis</figcaption>
+              <img class="chart-img" src="data:image/png;base64,{{ remaining_plot_url }}" alt="5th Year and Remaining Marks Analysis Chart">
+            </figure>
+          {% endif %}
+        </section>
+      {% endif %}
+    {% elif searched %}
+      <div class="alert-error" role="alert">No student found matching ID "{{ student_id }}".</div>
+    {% endif %}
+  {% endif %}
+{% endblock %}

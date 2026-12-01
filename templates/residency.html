@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Residency Matching {{ year }} | CliniQ Ranking{% endblock %}
+
+{% block content %}
+  <div class="hero-bento">
+    <section class="hero-banner" aria-label="Residency matching overview">
+      <svg class="hero-geometry" viewBox="0 0 800 280" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <g fill="none" stroke="currentColor">
+          <circle cx="716" cy="110" r="168" stroke-width="1" opacity="0.08"/>
+          <circle cx="716" cy="110" r="118" stroke-width="1" opacity="0.12"/>
+          <polygon points="692,48 738,74 738,128 692,154 646,128 646,74" fill="currentColor" fill-opacity="0.06" stroke-width="1.25" opacity="0.14"/>
+          <polyline points="0,242 220,242 236,232 248,242 268,242 278,256 290,192 302,266 314,242 344,242 358,230 374,242 800,242" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.14"/>
+        </g>
+      </svg>
+
+      <div class="hero-layer">
+        <div class="hero-pills">
+          <span class="hero-pill">RESIDENCY ARCHIVE</span>
+          <span class="hero-pill tabular">{{ year }} COHORT</span>
+          <span class="hero-pill tabular">{{ results|length }} ENTRIES</span>
+        </div>
+
+        <div>
+          <h1 class="hero-title">Residency Matching {{ year }}</h1>
+          <p class="hero-subtitle">Complete {{ year }} residency placement list ordered by class rank, showing assigned hospital, post status, and official round notes.</p>
+        </div>
+
+        <dl class="hero-kpis">
+          <div class="hero-kpi">
+            <dt>Total Rows</dt>
+            <dd class="tabular">{{ results|length }}</dd>
+          </div>
+          <div class="hero-kpi">
+            <dt>With Post</dt>
+            <dd class="tabular">{{ boast_count }}</dd>
+          </div>
+          <div class="hero-kpi">
+            <dt>Without Post</dt>
+            <dd class="tabular">{{ no_boast_count }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-actions">
+        <a href="/residency?year=2026" class="btn btn-sm tap-target {{ 'btn-hero-white' if year == '2026' else 'btn-hero-glass' }}">2026 Residencies</a>
+        <a href="/residency?year=2025" class="btn btn-sm tap-target {{ 'btn-hero-white' if year == '2025' else 'btn-hero-glass' }}">2025 Residencies</a>
+        <a href="/residency?year=2024" class="btn btn-sm tap-target {{ 'btn-hero-white' if year == '2024' else 'btn-hero-glass' }}">2024 Residencies</a>
+        <a href="/residency/predict" class="btn btn-sm btn-hero-glass tap-target">Predict My Chances</a>
+      </div>
+    </section>
+
+    <aside class="companion-card" aria-label="Year distribution summary">
+      <svg class="hero-geometry" viewBox="0 0 400 340" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+        <g fill="none" stroke="currentColor">
+          <circle cx="348" cy="48" r="108" stroke-width="1" opacity="0.1"/>
+          <circle cx="348" cy="48" r="72" stroke-width="1" opacity="0.14"/>
+          <polygon points="328,12 372,38 372,88 328,114 284,88 284,38" stroke-width="1.2" opacity="0.16"/>
+        </g>
+      </svg>
+
+      <div class="hero-layer">
+        <div>
+          <span class="hero-pill">COHORT BREAKDOWN</span>
+          <h2 class="companion-title" style="margin-top: var(--space-xs);">{{ year }} Placement Summary</h2>
+          <p class="companion-sub">Distribution across post, non-post, and waiting statuses</p>
+        </div>
+
+        <div class="companion-grid">
+          <div class="companion-cell">
+            <span class="companion-label">With Post</span>
+            <span class="companion-val tabular">{{ boast_count }}</span>
+          </div>
+          <div class="companion-cell">
+            <span class="companion-label">Without Post</span>
+            <span class="companion-val tabular">{{ no_boast_count }}</span>
+          </div>
+          <div class="companion-cell">
+            <span class="companion-label">Waiting</span>
+            <span class="companion-val tabular">{{ waiting_count }}</span>
+          </div>
+          <div class="companion-cell">
+            <span class="companion-label">Absent</span>
+            <span class="companion-val tabular">{{ absent_count }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="/residency/predict" class="btn btn-sm btn-hero-white tap-target" style="width: 100%;">Open Prediction Engine</a>
+      </div>
+    </aside>
+  </div>
+
+  {% if df_empty %}
+    <div class="alert-error" role="alert">No residency matching data available for {{ year }}.</div>
+  {% else %}
+    <section class="panel" aria-label="Residency matching table">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">{{ year }} Placement Directory</h2>
+          <p class="panel-subtitle">Search instantly across rank, specialty, hospital, or placement status.</p>
+        </div>
+        <input type="text" id="searchInput" class="field-input search-inline" onkeyup="filterTable()" placeholder="Filter rank, specialty, or hospital..." aria-label="Search residency table">
+      </div>
+
+      <div class="table-frame is-directory">
+        <div class="data-scroll-x">
+          <table id="residencyTable" class="data-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Specialty / Residency</th>
+                {% if has_hospital %}<th>Hospital</th>{% endif %}
+                <th>Status</th>
+                {% if has_notes %}<th>Notes</th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in results %}
+                {% set status_val = row.get('STATUS', '')|string|trim %}
+                <tr class="{% if status_val == 'بوست' %}row-post{% elif status_val == 'ويتنج' %}row-waiting{% elif status_val == 'لم يحضر' %}row-absent{% else %}row-nopost{% endif %}">
+                  <td class="mark-cell tabular" dir="auto">{{ row.get('RANK', '-') }}</td>
+                  <td class="subject-cell" dir="auto">{{ row.get('RESIDENCY', '-') }}</td>
+                  {% if has_hospital %}<td dir="auto">{{ row.get('HOSPITAL', '-') }}</td>{% endif %}
+                  <td>
+                    {% if status_val == 'بوست' %}
+                      <span class="status-pill is-post" dir="auto">{{ status_val }}</span>
+                    {% elif status_val == 'ويتنج' %}
+                      <span class="status-pill is-waiting" dir="auto">{{ status_val }}</span>
+                    {% elif status_val == 'لم يحضر' %}
+                      <span class="status-pill is-absent" dir="auto">{{ status_val }}</span>
+                    {% else %}
+                      <span class="status-pill is-nopost" dir="auto">{{ status_val or '-' }}</span>
+                    {% endif %}
+                  </td>
+                  {% if has_notes %}<td dir="auto">{{ row.get('NOTES', '') or '-' }}</td>{% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterTable() {
+    var input = document.getElementById('searchInput');
+    var filter = input.value.toUpperCase();
+    var table = document.getElementById('residencyTable');
+    if (!table) return;
+    var tr = table.getElementsByTagName('tr');
+    for (var i = 1; i < tr.length; i++) {
+      var tds = tr[i].getElementsByTagName('td');
+      var found = false;
+      for (var j = 0; j < tds.length; j++) {
+        var txt = tds[j].textContent || tds[j].innerText;
+        if (txt.toUpperCase().indexOf(filter) > -1) {
+          found = true;
+          break;
+        }
+      }
+      tr[i].style.display = found ? '' : 'none';
+    }
+  }
+</script>
+{% endblock %}
