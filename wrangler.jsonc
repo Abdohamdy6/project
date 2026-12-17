@@ -1,27 +1,7 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cliniq-ranking",
-  "main": "src/index.js",
+  "name": "project",
   "compatibility_date": "2026-01-01",
-  "containers": [
-    {
-      "class_name": "CliniqContainer",
-      "image": "./Dockerfile",
-      "max_instances": 3
-    }
-  ],
-  "durable_objects": {
-    "bindings": [
-      {
-        "class_name": "CliniqContainer",
-        "name": "CLINIQ_CONTAINER"
-      }
-    ]
-  },
-  "migrations": [
-    {
-      "new_sqlite_classes": ["CliniqContainer"],
-      "tag": "v1"
-    }
-  ]
+  "assets": {
+    "directory": "./dist"
+  }
 }

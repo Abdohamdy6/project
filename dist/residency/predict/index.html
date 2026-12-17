@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2161A8">
+  <title>Residency Prediction | CliniQ Ranking</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+  <link rel="icon" type="image/png" href="/static/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/ranking.css">
+  <script>
+    (function () {
+      try {
+        var THEMES = ['light', 'dark', 'warm', 'forest', 'mint', 'rose', 'violet', 'ocean', 'amber', 'indigo'];
+        var DARK = { dark: 1, forest: 1, indigo: 1 };
+        var stored = localStorage.getItem('cliniq.theme');
+        var theme = THEMES.indexOf(stored) !== -1 ? stored : 'light';
+        var root = document.documentElement;
+        THEMES.forEach(function (t) { root.classList.remove(t); });
+        root.classList.add(theme);
+        root.classList.toggle('dark', !!DARK[theme]);
+        root.style.colorScheme = DARK[theme] ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+  </script>
+  <script defer src="/static/js/theme.js"></script>
+  <script defer src="/static/js/cliniq-pages.js"></script>
+</head>
+<body>
+  <header class="top-banner">
+    <div class="top-banner-inner">
+      <a href="/" class="brand-link" aria-label="CliniQ Ranking Home">
+        <span class="cliniq-mark" aria-hidden="true">
+          <span class="cliniq-mark-layer cliniq-mark-deep"></span>
+          <span class="cliniq-mark-layer cliniq-mark-primary"></span>
+          <span class="cliniq-mark-layer cliniq-mark-accent"></span>
+        </span>
+        <span class="brand-wordmark">
+          <span class="brand-title">CliniQ</span>
+          <span class="brand-sub">Ranking</span>
+        </span>
+      </a>
+      <nav id="bannerNav" class="banner-nav" aria-label="Primary navigation">
+        <a href="/?mode=search" class="nav-link"><span>Student Search</span></a>
+        <a href="/?mode=distance" class="nav-link"><span>How Far I Am</span></a>
+        <a href="/?mode=need" class="nav-link"><span>How Much I Need</span></a>
+        <a href="/residency?year=2026" class="nav-link"><span>Residency Matching</span></a>
+        <a href="/residency/predict" class="nav-link is-active"><span>Residency Prediction</span></a>
+      </nav>
+      <div class="banner-actions">
+        <button id="themeTrigger" type="button" class="theme-trigger tap-target" aria-label="Theme: Light" aria-expanded="false" aria-controls="themePopover">
+          <span id="themeCurrentDot" class="theme-dot" aria-hidden="true"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button id="mobileNavToggle" type="button" class="mobile-nav-btn tap-target" aria-label="Toggle navigation" aria-expanded="false" aria-controls="bannerNav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+        <div id="themePopover" class="theme-popover" hidden>
+          <p class="theme-popover-title">Color Theme</p>
+          <div id="themeSwatchGrid" class="swatch-grid" role="radiogroup" aria-label="Theme"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="hero-bento">
+      <section class="hero-banner">
+        <div class="hero-layer">
+          <div class="hero-pills">
+            <span class="hero-pill">MULTI-COHORT ENGINE</span>
+            <span class="hero-pill tabular">2024 TO 2026 DATA</span>
+            <span id="predTracksPill" class="hero-pill tabular">- TRACKS</span>
+          </div>
+          <div>
+            <h1 class="hero-title">Residency Prediction</h1>
+            <p class="hero-subtitle">Estimate match probability across specialties and hospitals using your updated cumulative rank and combined 2024, 2025, and 2026 residency placements.</p>
+          </div>
+          <dl class="hero-kpis">
+            <div class="hero-kpi"><dt>Records Analyzed</dt><dd id="predRecords" class="tabular">-</dd></div>
+            <div class="hero-kpi"><dt>With Post Entries</dt><dd id="predPostRecs" class="tabular">-</dd></div>
+            <div class="hero-kpi"><dt>Without Post Entries</dt><dd id="predNoPostRecs" class="tabular">-</dd></div>
+          </dl>
+        </div>
+        <div class="hero-actions">
+          <a href="/residency?year=2026" class="btn btn-sm btn-hero-white tap-target">2026 List</a>
+          <a href="/residency?year=2025" class="btn btn-sm btn-hero-glass tap-target">2025 List</a>
+          <a href="/residency?year=2024" class="btn btn-sm btn-hero-glass tap-target">2024 List</a>
+        </div>
+      </section>
+
+      <aside class="companion-card">
+        <div class="hero-layer">
+          <div>
+            <span class="hero-pill">HISTORICAL CALIBRATION</span>
+            <h2 class="companion-title" style="margin-top: var(--space-xs);">3-Year Dataset Scope</h2>
+            <p class="companion-sub">Combined outcomes normalized by specialty and hospital</p>
+          </div>
+          <div class="companion-grid">
+            <div class="companion-cell"><span class="companion-label">Cohorts</span><span class="companion-val tabular">2024-2026</span></div>
+            <div class="companion-cell"><span class="companion-label">Specialty Pairs</span><span id="predPairs" class="companion-val tabular">-</span></div>
+            <div class="companion-cell"><span class="companion-label">Total Valid</span><span id="predTotalValid" class="companion-val tabular">-</span></div>
+            <div class="companion-cell"><span class="companion-label">Scoring Mode</span><span class="companion-val tabular">Rank Range</span></div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a href="/?mode=need" class="btn btn-sm btn-hero-glass tap-target" style="width: 100%;">Target Score Calculator</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Run Personal Probability Check</h2>
+          <p class="panel-subtitle">Enter your Student ID to evaluate every historical specialty and hospital against your current cumulative rank.</p>
+        </div>
+        <span class="mono-badge tabular">2024 + 2025 + 2026</span>
+      </div>
+      <form id="predictForm" class="query-form">
+        <div class="field-group">
+          <label class="field-label" for="predictStudentId">Student ID</label>
+          <input id="predictStudentId" class="field-input tabular" type="text" placeholder="Enter Student ID" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-primary tap-target"><span>Analyze Chances</span></button>
+      </form>
+    </section>
+
+    <div id="predictError" class="alert-error" role="alert" style="display:none;"></div>
+    <div id="predictResults"></div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="app-footer-inner">
+      <span>© 2026 CliniQ, CliniQ Ranking</span>
+      <div class="footer-links">
+        <a href="/?mode=search" class="footer-link">Student Search</a>
+        <a href="/?mode=distance" class="footer-link">How Far I Am</a>
+        <a href="/?mode=need" class="footer-link">How Much I Need</a>
+        <a href="/residency?year=2026" class="footer-link">Residency Matching</a>
+        <a href="/residency/predict" class="footer-link">Residency Prediction</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      if (window.initCliniqPredict) window.initCliniqPredict();
+    });
+  </script>
+</body>
+</html>
