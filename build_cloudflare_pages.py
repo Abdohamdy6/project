@@ -168,10 +168,12 @@ def copy_static():
 
 
 def write_redirects():
-    # Cloudflare Pages clean URLs & routes
-    redirects = "/residency/predict /predict.html 200\n/residency /residency.html 200\n"
-    with open(os.path.join(DIST_DIR, "_redirects"), "w", encoding="utf-8") as f:
-        f.write(redirects)
+    # Clean directory routing is used (dist/index.html, dist/residency/index.html, dist/residency/predict/index.html)
+    # Remove legacy _redirects / duplicate html files if present
+    for old in ("_redirects", "residency.html", "predict.html"):
+        p = os.path.join(DIST_DIR, old)
+        if os.path.exists(p):
+            os.remove(p)
 
 
 if __name__ == "__main__":

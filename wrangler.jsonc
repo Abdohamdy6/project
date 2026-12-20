@@ -2,6 +2,7 @@
   "name": "project",
   "compatibility_date": "2026-01-01",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash"
   }
 }
