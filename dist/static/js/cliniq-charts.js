@@ -4,22 +4,32 @@
 
   const chartRegistry = new Map();
 
+  function hslVar(cs, name, fallback) {
+    const raw = cs.getPropertyValue(name).trim();
+    return raw ? `hsl(${raw})` : fallback;
+  }
+
+  function hslVarAlpha(cs, name, alpha, fallback) {
+    const raw = cs.getPropertyValue(name).trim();
+    return raw ? `hsl(${raw} / ${alpha})` : fallback;
+  }
+
   function getThemeColors() {
     const cs = getComputedStyle(document.documentElement);
     const isDark = document.documentElement.classList.contains("dark");
     return {
       isDark,
-      bg: cs.getPropertyValue("--chart-bg").trim() || (isDark ? "#0f172a" : "#ffffff"),
-      text: cs.getPropertyValue("--chart-text").trim() || (isDark ? "#f1f5f9" : "#0f172a"),
-      muted: cs.getPropertyValue("--chart-muted").trim() || (isDark ? "#94a3b8" : "#64748b"),
-      grid: cs.getPropertyValue("--chart-grid").trim() || (isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)"),
-      border: cs.getPropertyValue("--chart-border").trim() || (isDark ? "rgba(255,255,255,0.2)" : "rgba(15,23,42,0.2)"),
-      bar: isDark ? "#3b82f6" : "#66b3ff",
+      bg: hslVar(cs, "--card", isDark ? "#0f172a" : "#ffffff"),
+      text: hslVar(cs, "--card-foreground", isDark ? "#f1f5f9" : "#0f172a"),
+      muted: hslVar(cs, "--muted-foreground", isDark ? "#94a3b8" : "#64748b"),
+      grid: hslVarAlpha(cs, "--border", isDark ? 0.45 : 0.6, isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)"),
+      border: hslVar(cs, "--border", isDark ? "rgba(255,255,255,0.2)" : "rgba(15,23,42,0.2)"),
+      bar: hslVar(cs, "--primary-400", isDark ? "#3b82f6" : "#66b3ff"),
       barHi: "#f59e0b",
-      avgLine: isDark ? "#e2e8f0" : "#111827",
-      rankLine: isDark ? "#e2e8f0" : "#111827",
-      boxBg: isDark ? "#1e293b" : "#ffffff",
-      legendBg: isDark ? "rgba(15,23,42,0.92)" : "rgba(255,255,255,0.94)",
+      avgLine: hslVar(cs, "--foreground", isDark ? "#e2e8f0" : "#111827"),
+      rankLine: hslVar(cs, "--foreground", isDark ? "#e2e8f0" : "#111827"),
+      boxBg: hslVar(cs, "--card", isDark ? "#1e293b" : "#ffffff"),
+      legendBg: hslVarAlpha(cs, "--popover", 0.94, isDark ? "rgba(15,23,42,0.92)" : "rgba(255,255,255,0.94)"),
     };
   }
 
