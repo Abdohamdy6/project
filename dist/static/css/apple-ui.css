@@ -1,0 +1,666 @@
+/* CliniQ Ranking — Apple Design System Layer
+   Fluid motion, translucent materials, optical typography, collapsible year cards,
+   theme-adaptive charts, mobile bottom nav, RTL Arabic support & Print A4 */
+
+:root {
+  --apple-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --apple-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-heavy: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  --surface-subtle: rgba(15, 23, 42, 0.045);
+  --surface-card: var(--surface, #ffffff);
+  --chart-bg: #ffffff;
+  --chart-text: #0f172a;
+  --chart-muted: #64748b;
+  --chart-grid: rgba(15, 23, 42, 0.09);
+  --chart-border: rgba(15, 23, 42, 0.18);
+  --chart-bar: #3b82f6;
+  --chart-bar-hi: #f59e0b;
+}
+
+html.dark {
+  --glass-bg: rgba(15, 23, 42, 0.68);
+  --glass-bg-heavy: rgba(15, 23, 42, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  --surface-subtle: rgba(255, 255, 255, 0.06);
+  --chart-bg: #0f172a;
+  --chart-text: #f1f5f9;
+  --chart-muted: #94a3b8;
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --chart-border: rgba(255, 255, 255, 0.18);
+  --chart-bar: #60a5fa;
+  --chart-bar-hi: #fbbf24;
+}
+
+/* ── Optical Typography ────────────────────────────────────────── */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 280ms var(--apple-ease-out), color 280ms var(--apple-ease-out);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.hero-title {
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  font-optical-sizing: auto;
+  font-size: clamp(1.9rem, 4.2vw, 3.05rem);
+}
+
+.hero-subtitle {
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  max-width: 56ch;
+}
+
+.panel-title, .section-heading, .student-name {
+  letter-spacing: -0.02em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Instant Pointer Feedback (Kill Latency) ───────────────────── */
+.btn, .nav-link, .tab-btn, .chip-btn, .seg-btn, .year-card-head, .bento-feature-card, .mobile-bottom-item {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--apple-spring), background-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+
+.btn:active, .nav-link:active, .tab-btn:active, .chip-btn:active, .seg-btn:active, .bento-feature-card:active, .mobile-bottom-item:active {
+  transform: scale(0.97);
+}
+
+/* ── Translucent Floating Header ───────────────────────────────── */
+.top-banner {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border) !important;
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+}
+
+/* ── Language Toggle Pill ──────────────────────────────────────── */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: inherit;
+}
+
+.lang-toggle-opt {
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: background-color 200ms var(--apple-spring), color 200ms ease;
+}
+
+.lang-toggle-opt.is-active {
+  background: var(--brand, #2161a8);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(33, 97, 168, 0.28);
+}
+
+/* ── Fluid Segmented Mode Switcher in Hero ─────────────────────── */
+.apple-segmented {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  gap: 2px;
+  width: min(100%, 440px);
+}
+
+.apple-segmented-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+  transition: transform 380ms var(--apple-spring);
+  z-index: 0;
+}
+
+.apple-segmented[data-index="1"] .apple-segmented-thumb {
+  transform: translateX(100%);
+}
+.apple-segmented[data-index="2"] .apple-segmented-thumb {
+  transform: translateX(200%);
+}
+html[dir="rtl"] .apple-segmented[data-index="1"] .apple-segmented-thumb {
+  transform: translateX(-100%);
+}
+html[dir="rtl"] .apple-segmented[data-index="2"] .apple-segmented-thumb {
+  transform: translateX(-200%);
+}
+
+.seg-btn {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 600;
+  font-size: 0.84rem;
+  padding: 9px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seg-btn.is-active {
+  color: #0f172a;
+}
+
+/* ── Creative Landing Bento Showcase ───────────────────────────── */
+.landing-bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.bento-feature-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--glass-bg-heavy);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+  box-shadow: var(--glass-shadow);
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  transition: transform 260ms var(--apple-spring), box-shadow 260ms var(--apple-spring);
+}
+
+.bento-feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+}
+
+.bento-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(33, 97, 168, 0.14), rgba(14, 165, 233, 0.2));
+  color: var(--brand, #2161a8);
+}
+
+.bento-icon-badge.is-teal {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.14), rgba(16, 185, 129, 0.22));
+  color: #0f766e;
+}
+
+.bento-icon-badge.is-violet {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(99, 102, 241, 0.22));
+  color: #6d28d9;
+}
+
+.bento-feature-card h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.bento-feature-card p {
+  margin: 4px 0 0;
+  font-size: 0.87rem;
+  opacity: 0.78;
+  line-height: 1.5;
+}
+
+.bento-cta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--brand, #2161a8);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Cohort Distribution Snapshot Card ─────────────────────────── */
+.dist-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.dist-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dist-row {
+  display: grid;
+  grid-template-columns: 96px 1fr 78px;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.84rem;
+}
+
+.dist-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.dist-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2161a8, #38bdf8);
+  transition: width 600ms var(--apple-spring);
+}
+
+.dist-fill.is-top { background: linear-gradient(90deg, #10b981, #34d399); }
+.dist-fill.is-high { background: linear-gradient(90deg, #2161a8, #3b82f6); }
+.dist-fill.is-mid { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.dist-fill.is-low { background: linear-gradient(90deg, #94a3b8, #cbd5e1); }
+
+/* ── Smooth Materialization on Results ─────────────────────────── */
+.apple-enter {
+  animation: appleMaterialize 420ms var(--apple-spring) both;
+}
+
+@keyframes appleMaterialize {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Collapsible Year Cards (#2) ───────────────────────────────── */
+.year-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.year-card {
+  border-radius: 18px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+  background: var(--surface-card);
+  overflow: hidden;
+  transition: box-shadow 220ms ease;
+}
+
+.year-card.is-open {
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+}
+
+.year-card-head {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+  text-align: start;
+}
+
+.year-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.year-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.year-pill-rank {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(33, 97, 168, 0.12);
+  color: var(--brand, #2161a8);
+}
+
+.year-card-score {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.year-card-score small {
+  font-weight: 500;
+  opacity: 0.6;
+}
+
+.year-progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+  margin-top: 8px;
+  max-width: 340px;
+}
+
+.year-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2161a8, #38bdf8);
+  transition: width 550ms var(--apple-spring);
+}
+
+.year-progress-fill.is-y1 { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
+.year-progress-fill.is-y2 { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.year-progress-fill.is-y3 { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.year-progress-fill.is-y4 { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+.year-progress-fill.is-y5 { background: linear-gradient(90deg, #10b981, #34d399); }
+
+.year-chevron {
+  transition: transform 280ms var(--apple-spring);
+  opacity: 0.65;
+}
+.year-card.is-open .year-chevron {
+  transform: rotate(180deg);
+}
+
+.year-card-body {
+  display: none;
+  padding: 0 18px 16px;
+  border-top: 1px solid var(--border, rgba(15, 23, 42, 0.07));
+}
+.year-card.is-open .year-card-body {
+  display: block;
+  animation: appleMaterialize 260ms var(--apple-spring) both;
+}
+
+.subject-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.subject-mini-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.06));
+}
+
+.subject-mini-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.subject-mini-score {
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.subject-mini-score small {
+  font-weight: 500;
+  opacity: 0.6;
+}
+
+.subject-mini-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.28);
+  margin-top: 7px;
+  overflow: hidden;
+}
+
+.subject-mini-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+/* ── Action Toolbar (Print / Share / Gap Badges) ───────────────── */
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--surface-subtle);
+  color: inherit;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  background: rgba(33, 97, 168, 0.1);
+  color: var(--brand, #2161a8);
+}
+
+.gap-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.gap-pill.is-good { background: rgba(16, 185, 129, 0.14); color: #047857; }
+.gap-pill.is-in { background: rgba(59, 130, 246, 0.14); color: #1d4ed8; }
+.gap-pill.is-low { background: rgba(239, 68, 68, 0.13); color: #b91c1c; }
+html.dark .gap-pill.is-good { color: #6ee7b7; }
+html.dark .gap-pill.is-in { color: #93c5fd; }
+html.dark .gap-pill.is-low { color: #fca5a5; }
+
+/* ── Interactive Chart Tooltip & Comparison Strip (#3) ─────────── */
+.chart-figure {
+  position: relative;
+}
+
+.chart-compare-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.chart-compare-pill {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  text-align: center;
+}
+
+.chart-compare-pill span {
+  display: block;
+  font-size: 0.72rem;
+  opacity: 0.7;
+  font-weight: 600;
+}
+
+.chart-compare-pill strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 25;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--glass-bg-heavy);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.14));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -115%) scale(0.96);
+  transition: opacity 120ms ease, transform 140ms var(--apple-spring);
+}
+
+.chart-tooltip.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -115%) scale(1);
+}
+
+/* ── Mobile Translucent Bottom Navigation Bar (#5) ─────────────── */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .landing-bento {
+    grid-template-columns: 1fr;
+  }
+  .dist-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-main {
+    padding-bottom: 92px;
+  }
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 80;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px;
+    border-radius: 22px;
+    background: var(--glass-bg-heavy);
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  }
+  .mobile-bottom-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 2px;
+    border-radius: 16px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: inherit;
+    opacity: 0.68;
+  }
+  .mobile-bottom-item.is-active {
+    opacity: 1;
+    color: var(--brand, #2161a8);
+    background: rgba(33, 97, 168, 0.11);
+  }
+  .chart-compare-strip {
+    grid-template-columns: 1fr;
+  }
+  .dist-row {
+    grid-template-columns: 74px 1fr 64px;
+  }
+}
+
+/* ── Reduced Motion / Transparency / High Contrast ─────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 120ms !important;
+  }
+  .apple-segmented-thumb, .btn:active, .bento-feature-card:hover {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .top-banner, .bento-feature-card, .mobile-bottom-nav, .chart-tooltip {
+    background: var(--surface-card) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .year-card, .bento-feature-card, .mobile-bottom-nav {
+    border-width: 2px;
+  }
+}
+
+/* ── Print / Save as PDF (Clean A4) ────────────────────────────── */
+@media print {
+  .top-banner, .mobile-bottom-nav, .app-footer, .query-form, .hero-actions, .report-actions, .toolbar-row, .lang-toggle, #themeTrigger, .apple-segmented {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    padding: 0 !important;
+  }
+  .year-card-body {
+    display: block !important;
+  }
+  .panel, .year-card, .chart-figure {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+}

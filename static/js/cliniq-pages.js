@@ -1,37 +1,172 @@
-/* CliniQ Ranking — 1:1 Client-Side Engine for Cloudflare Workers Static Assets */
+/* CliniQ Ranking — Apple-Design Client-Side Engine (EN/AR, Year Cards, Cohort Stats, Gap Badges, PDF) */
 (function () {
   "use strict";
 
-  const SUBJECT_ORDER_COLORS = {
-    "FIRST YEAR": "row-first-year",
-    "LONG FIRST YEAR": "row-first-year",
-    "SECOND YEAR": "row-second-year",
-    "LONG SECOND YEAR": "row-second-year",
-    "THIRD YEAR": "row-third-year",
-    "LONG THIRD YEAR": "row-third-year",
-    "FOURTH YEAR": "row-fourth-year",
-    "LONG FOURTH YEAR": "row-fourth-year",
-    "COMMUNICATION": "row-fourth-year",
-    "PROFESSIONALISM": "row-fourth-year",
-    "RESEARCH": "row-fourth-year",
-    "OB/GYN": "row-fifth-year",
-    "PEDIATRICS": "row-fifth-year",
-    "PEDIATRIC SURGERY": "row-fifth-year",
-    "ORTHOPEDICS": "row-fifth-year",
-    "ANESTHESIA & ICU": "row-fifth-year",
-    "OPHTHALMOLOGY": "row-fifth-year",
-    "ENT": "row-fifth-year",
-    "EMERGENCY MEDICINE & TOXICOLOGY": "row-fifth-year",
-    "FAMILY MEDICINE": "row-fifth-year",
-    "FIFTH YEAR WORK": "row-fifth-year",
-    "TOTAL": "row-totals",
-    "TOTAL RANK": "row-totals",
-    "%": "row-totals",
-    "PERCENTAGE": "row-totals",
+  const YEAR_MAXES = {
+    "FIRST YEAR": 675,
+    "SECOND YEAR": 650,
+    "THIRD YEAR": 300,
+    "FOURTH YEAR": 1655,
+    "COMMUNICATION": 100,
+    "PROFESSIONALISM": 100,
+    "RESEARCH": 150,
+    "OB/GYN (امراض النسا والتوليد)": 120,
+    "PEDIATRICS (الاطفال)": 158,
+    "PEDIATRIC SURGERY (جراحة الاطفال)": 22,
+    "ORTHOPEDICS (جراحة العظام)": 45,
+    "ANESTHESIA & ICU (التخدير والطب الحرج)": 12,
+    "OPHTHALMOLOGY (طب وجراحة العين)": 33,
+    "ENT (انف واذن)": 33,
+    "EMERGENCY & TOX (طوارئ وسموم)": 60,
+    "FAMILY MEDICINE (طب الاسرة)": 55,
+    "FIFTH YEAR WORK": 538,
+  };
+
+  const I18N = {
+    en: {
+      navSearch: "Student Search",
+      navDistance: "How Far I Am",
+      navNeed: "How Much I Need",
+      navResidency: "Residency Matching",
+      navPredict: "Residency Prediction",
+      botSearch: "Search",
+      botDist: "Gap",
+      botNeed: "Target",
+      botRes: "Residency",
+      botPred: "Predict",
+      heroSearchTitle: "Student Grade Search",
+      heroSearchSub: "Inspect five-year academic grades, itemized 5th-year coursework, cumulative class rank, and progress charts by Student ID.",
+      heroDistTitle: "How Far I Am",
+      heroDistSub: "Measure the exact point gap between your current cumulative rank and your target rank across the cohort.",
+      heroNeedTitle: "How Much I Need",
+      heroNeedSub: "Calculate the full 5th-year score needed out of 1245 marks to reach your target cumulative percentage.",
+      panelSearchTitle: "Look Up Academic Record",
+      panelSearchSub: "Enter any cohort Student ID to load cumulative grades, collapsible year cards, and interactive charts.",
+      panelDistTitle: "Rank Distance Analysis",
+      panelDistSub: "Compare your cumulative score against any target rank in the cohort.",
+      panelNeedTitle: "Target Cumulative Calculator",
+      panelNeedSub: "Enter your Student ID and desired cumulative percentage out of 4875 marks.",
+      btnSearch: "Search Record",
+      btnDist: "Calculate Distance",
+      btnNeed: "Calculate Required",
+      copyLink: "Copy Link",
+      copied: "Copied!",
+      printPdf: "Save PDF",
+      academicBreakdown: "Academic Breakdown by Year",
+      yr1: "First Year",
+      yr2: "Second Year",
+      yr3: "Third Year",
+      yr4: "Fourth Year & Longitudinal Steps",
+      yr5: "Fifth Year Coursework (9 Subjects)",
+      rankLbl: "Rank",
+      higherThan: "Higher Than",
+      vsAvg: "Vs Average",
+      gapTop: "Gap to #1",
+      cohortDistTitle: "Cohort Score Distribution",
+      cohortDistSub: "Privacy-safe breakdown across cumulative percentage brackets (no student names).",
+      median: "Median",
+      average: "Average",
+      topScore: "Top Score",
+      gapSafe: "above min",
+      gapIn: "in range",
+      gapShort: "below max",
+      aboveMinSuffix: "pts",
+    },
+    ar: {
+      navSearch: "بحث الطالب",
+      navDistance: "كم أبتعد",
+      navNeed: "كم أحتاج",
+      navResidency: "توزيع النيابات",
+      navPredict: "توقع النيابة",
+      botSearch: "بحث",
+      botDist: "الفرق",
+      botNeed: "المطلوب",
+      botRes: "النيابات",
+      botPred: "توقعات",
+      heroSearchTitle: "نتائج وترتيب الطالب",
+      heroSearchSub: "استعرض درجات السنوات الخمس، تفاصيل أعمال خامسة، الترتيب التراكمي، والرسومات البيانية التفاعلية برقم الجلوس.",
+      heroDistTitle: "كم أبتعد عن الترتيب",
+      heroDistSub: "احسب فرق الدرجات الدقيق بين ترتيبك التراكمي الحالي والترتيب المستهدف داخل الدفعة.",
+      heroNeedTitle: "كم أحتاج للهدف",
+      heroNeedSub: "احسب درجة سنة خامسة المطلوبة من 1245 (أعمال السنة + المتبقي) للوصول للنسبة التراكمية التي تريدها.",
+      panelSearchTitle: "البحث عن سجل الطالب",
+      panelSearchSub: "أدخل رقم الجلوس لعرض بطاقات السنوات الخمس والرسومات التفاعلية المتوافقة مع الثيم.",
+      panelDistTitle: "تحليل المسافة عن الترتيب",
+      panelDistSub: "قارن مجموعك التراكمي بأي ترتيب مستهدف في الدفعة.",
+      panelNeedTitle: "حاسبة النسبة التراكمية المستهدفة",
+      panelNeedSub: "أدخل رقم الجلوس والنسبة التراكمية المطلوبة من إجمالي 4875 درجة.",
+      btnSearch: "عرض النتيجة",
+      btnDist: "احسب الفرق",
+      btnNeed: "احسب المطلوب",
+      copyLink: "نسخ الرابط",
+      copied: "تم النسخ!",
+      printPdf: "حفظ PDF",
+      academicBreakdown: "تفاصيل الدرجات حسب السنة",
+      yr1: "السنة الأولى",
+      yr2: "السنة الثانية",
+      yr3: "السنة الثالثة",
+      yr4: "السنة الرابعة والمواد الطولية",
+      yr5: "أعمال السنة الخامسة (9 مواد)",
+      rankLbl: "الترتيب",
+      higherThan: "أعلى من",
+      vsAvg: "عن المتوسط",
+      gapTop: "الفرق عن الأول",
+      cohortDistTitle: "توزيع الدفعة حسب النسبة",
+      cohortDistSub: "ملخص إحصائي لشرائح المجاميع بدون عرض أسماء حفاظاً على الخصوصية.",
+      median: "الوسيط",
+      average: "المتوسط",
+      topScore: "أعلى مجموع",
+      gapSafe: "فوق الحد الأدنى",
+      gapIn: "داخل النطاق",
+      gapShort: "خارج النطاق",
+      aboveMinSuffix: "مركز",
+    },
   };
 
   let studentsCache = null;
   let residencyCache = null;
+
+  function getLang() {
+    try {
+      return localStorage.getItem("cliniq.lang") === "ar" ? "ar" : "en";
+    } catch {
+      return "en";
+    }
+  }
+
+  function t(key) {
+    const lang = getLang();
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  }
+
+  function applyLangUI() {
+    const lang = getLang();
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll(".lang-toggle-opt").forEach((el) => {
+      el.classList.toggle("is-active", el.dataset.lang === lang);
+    });
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const k = el.dataset.i18n;
+      if (I18N[lang][k]) el.textContent = I18N[lang][k];
+    });
+    if (window.redrawCliniqCharts) window.redrawCliniqCharts();
+  }
+
+  window.toggleCliniqLang = function () {
+    const next = getLang() === "ar" ? "en" : "ar";
+    try { localStorage.setItem("cliniq.lang", next); } catch {}
+    applyLangUI();
+    window.dispatchEvent(new CustomEvent("cliniq:langchange", { detail: { lang: next } }));
+  };
+
+  function saveLastId(sid) {
+    try { if (sid) localStorage.setItem("cliniq.lastId", sid); } catch {}
+  }
+
+  function getLastId() {
+    try { return localStorage.getItem("cliniq.lastId") || ""; } catch { return ""; }
+  }
 
   async function loadStudents() {
     if (!studentsCache) {
@@ -51,25 +186,6 @@
     return residencyCache;
   }
 
-  function fmtVal(key, val) {
-    if (val === null || val === undefined || val === "") return "-";
-    if (typeof val === "number") {
-      const ku = key.toUpperCase().trim();
-      if (ku.includes("%") || ku === "PERCENTAGE") {
-        return (val <= 1 ? (val * 100).toFixed(2) : val.toFixed(2)) + "%";
-      }
-      return Number.isInteger(val) ? String(val) : String(Math.round(val * 100) / 100);
-    }
-    return String(val);
-  }
-
-  function getRowClass(cleanKey) {
-    const ku = cleanKey.toUpperCase().trim();
-    if (SUBJECT_ORDER_COLORS[ku]) return SUBJECT_ORDER_COLORS[ku];
-    if (ku.includes("RANK")) return "row-rank";
-    return "";
-  }
-
   function esc(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -78,64 +194,117 @@
       .replace(/"/g, "&quot;");
   }
 
+  function fmtNum(v) {
+    if (v === null || v === undefined || v === "") return "-";
+    if (typeof v === "number") return Number.isInteger(v) ? String(v) : (Math.round(v * 100) / 100).toString();
+    return String(v);
+  }
+
+  window.toggleYearCard = function (btn) {
+    const card = btn.closest(".year-card");
+    if (card) card.classList.toggle("is-open");
+  };
+
+  window.copyStudentLink = function (sid, mode, btn) {
+    const url = `${window.location.origin}/?mode=${encodeURIComponent(mode)}&id=${encodeURIComponent(sid)}`;
+    navigator.clipboard?.writeText(url).then(() => {
+      const old = btn.innerHTML;
+      btn.textContent = t("copied");
+      setTimeout(() => { btn.innerHTML = old; }, 1600);
+    }).catch(() => {});
+  };
+
+  /* ── Privacy-Safe Cohort Distribution Card (#5) ───────────────── */
+  function renderCohortCard(data) {
+    const host = document.getElementById("cohortDistributionCard");
+    if (!host) return;
+    const totals = data.valid_totals;
+    const maxScale = data.constants.CURRENT_TOTAL_MAX;
+    if (!totals.length) return;
+
+    const sorted = [...totals].sort((a, b) => a - b);
+    const avg = totals.reduce((a, b) => a + b, 0) / totals.length;
+    const median = sorted[Math.floor(sorted.length / 2)];
+    const top = sorted[sorted.length - 1];
+
+    const brackets = [
+      { label: "90% – 100%", min: 0.9, max: 1.1, cls: "is-top" },
+      { label: "85% – 90%", min: 0.85, max: 0.9, cls: "is-high" },
+      { label: "80% – 85%", min: 0.8, max: 0.85, cls: "" },
+      { label: "75% – 80%", min: 0.75, max: 0.8, cls: "is-mid" },
+      { label: "< 75%", min: 0, max: 0.75, cls: "is-low" },
+    ];
+    const counts = brackets.map((b) => totals.filter((v) => v / maxScale >= b.min && v / maxScale < b.max).length);
+    const maxCnt = Math.max(...counts, 1);
+
+    host.innerHTML = `
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">${esc(t("cohortDistTitle"))}</h2>
+          <p class="panel-subtitle">${esc(t("cohortDistSub"))}</p>
+        </div>
+        <span class="mono-badge tabular">${totals.length} RANKED</span>
+      </div>
+      <div class="dist-grid">
+        <div class="dist-bars">
+          ${brackets.map((b, i) => `
+            <div class="dist-row">
+              <span class="tabular" style="font-weight:700;">${b.label}</span>
+              <div class="dist-track"><div class="dist-fill ${b.cls}" style="width:${(counts[i] / maxCnt * 100).toFixed(1)}%"></div></div>
+              <span class="tabular" style="text-align:end;opacity:.8;">${counts[i]} (${((counts[i] / totals.length) * 100).toFixed(1)}%)</span>
+            </div>`).join("")}
+        </div>
+        <div class="companion-grid" style="align-content:center;">
+          <div class="companion-cell"><span class="companion-label">${esc(t("average"))}</span><span class="companion-val tabular">${avg.toFixed(1)}</span><small class="tabular" style="opacity:.65;">${((avg / maxScale) * 100).toFixed(1)}%</small></div>
+          <div class="companion-cell"><span class="companion-label">${esc(t("median"))}</span><span class="companion-val tabular">${median.toFixed(1)}</span><small class="tabular" style="opacity:.65;">${((median / maxScale) * 100).toFixed(1)}%</small></div>
+          <div class="companion-cell"><span class="companion-label">${esc(t("topScore"))}</span><span class="companion-val tabular">${top.toFixed(1)}</span><small class="tabular" style="opacity:.65;">${((top / maxScale) * 100).toFixed(1)}%</small></div>
+          <div class="companion-cell"><span class="companion-label">Scale</span><span class="companion-val tabular">${maxScale}</span><small class="tabular" style="opacity:.65;">/ ${data.constants.GRAND_TOTAL_MAX}</small></div>
+        </div>
+      </div>`;
+  }
+
   /* ── INDEX PAGE (Search / Distance / Need) ─────────────────────── */
   window.initCliniqIndex = async function () {
+    applyLangUI();
     const params = new URLSearchParams(window.location.search);
     let mode = params.get("mode") || "search";
     if (!["search", "distance", "need"].includes(mode)) mode = "search";
 
-    document.title =
-      mode === "need"
-        ? "How Much I Need | CliniQ Ranking"
-        : mode === "distance"
-          ? "How Far I Am | CliniQ Ranking"
-          : "Student Search | CliniQ Ranking";
+    const modeIdx = mode === "distance" ? "1" : mode === "need" ? "2" : "0";
+    const seg = document.getElementById("heroSegmented");
+    if (seg) {
+      seg.dataset.index = modeIdx;
+      seg.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.mode === mode));
+    }
 
-    // Highlight nav & hero action buttons
-    document.querySelectorAll(".nav-link[data-mode]").forEach((el) => {
+    document.querySelectorAll(".nav-link[data-mode], .mobile-bottom-item[data-mode]").forEach((el) => {
       el.classList.toggle("is-active", el.dataset.mode === mode);
     });
-    document.querySelectorAll(".hero-actions a[data-mode]").forEach((el) => {
-      el.classList.remove("btn-hero-white", "btn-hero-glass");
-      el.classList.add(el.dataset.mode === mode ? "btn-hero-white" : "btn-hero-glass");
-    });
 
-    const metaMap = {
-      search: {
-        heroTitle: "Student Grade Search",
-        heroSub: "Inspect five-year academic grades, itemized 5th-year coursework, cumulative class rank, and progress charts by Student ID.",
-        panelTitle: "Look Up Academic Record",
-        panelSub: "Enter any cohort Student ID to load cumulative grades, 5th-year coursework marks, and score visualizations.",
-        badge: "ID LOOKUP",
-        btn: "Search Record",
-        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
-      },
-      distance: {
-        heroTitle: "How Far I Am",
-        heroSub: "Measure the exact point gap between your current cumulative rank and your target rank across the cohort.",
-        panelTitle: "Rank Distance Analysis",
-        panelSub: "Compare your cumulative score against any target rank in the cohort.",
-        badge: "SCALE 4168 PTS",
-        btn: "Calculate Distance",
-        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
-      },
-      need: {
-        heroTitle: "How Much I Need",
-        heroSub: "Calculate the full 5th-year score needed out of 1245 marks (including coursework and remaining exams) to reach your target cumulative percentage.",
-        panelTitle: "Target Cumulative Calculator",
-        panelSub: "Enter your Student ID and desired cumulative percentage out of 4875 marks to calculate your full 5th-year target (out of 1245).",
-        badge: "5TH YEAR: 1245 PTS",
-        btn: "Calculate Required",
-        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>',
-      },
-    };
-    const meta = metaMap[mode];
-    document.getElementById("heroTitle").textContent = meta.heroTitle;
-    document.getElementById("heroSubtitle").textContent = meta.heroSub;
-    document.getElementById("panelTitle").textContent = meta.panelTitle;
-    document.getElementById("panelSubtitle").textContent = meta.panelSub;
-    document.getElementById("panelBadge").textContent = meta.badge;
-    document.getElementById("submitBtn").innerHTML = `${meta.icon}<span>${meta.btn}</span>`;
+    function syncModeCopy() {
+      const m = mode === "need" ? {
+        ht: t("heroNeedTitle"), hs: t("heroNeedSub"),
+        pt: t("panelNeedTitle"), ps: t("panelNeedSub"),
+        badge: "5TH YEAR: 1245 PTS", btn: t("btnNeed"),
+      } : mode === "distance" ? {
+        ht: t("heroDistTitle"), hs: t("heroDistSub"),
+        pt: t("panelDistTitle"), ps: t("panelDistSub"),
+        badge: "SCALE 4168 PTS", btn: t("btnDist"),
+      } : {
+        ht: t("heroSearchTitle"), hs: t("heroSearchSub"),
+        pt: t("panelSearchTitle"), ps: t("panelSearchSub"),
+        badge: "ID LOOKUP", btn: t("btnSearch"),
+      };
+      document.title = `${m.ht} | CliniQ Ranking`;
+      document.getElementById("heroTitle").textContent = m.ht;
+      document.getElementById("heroSubtitle").textContent = m.hs;
+      document.getElementById("panelTitle").textContent = m.pt;
+      document.getElementById("panelSubtitle").textContent = m.ps;
+      document.getElementById("panelBadge").textContent = m.badge;
+      const btnText = document.getElementById("submitBtnText");
+      if (btnText) btnText.textContent = m.btn;
+    }
+    syncModeCopy();
 
     const targetPctGroup = document.getElementById("targetPctGroup");
     const targetRankGroup = document.getElementById("targetRankGroup");
@@ -148,14 +317,19 @@
 
     const data = await loadStudents();
     const { constants, cohort_stats, valid_totals, students } = data;
+    const sortedScores = [...valid_totals].sort((a, b) => b - a);
+    const classAvg = valid_totals.reduce((a, b) => a + b, 0) / valid_totals.length;
 
     document.getElementById("statTotalStudents").textContent = cohort_stats.total_students;
     document.getElementById("statRankedStudents").textContent = cohort_stats.ranked_students;
     document.getElementById("statTopTotal").textContent = cohort_stats.top_total;
 
-    const sortedScores = [...valid_totals].sort((a, b) => b - a);
+    renderCohortCard(data);
+
     const form = document.getElementById("lookupForm");
     const sidInput = document.getElementById("studentIdInput");
+    const lastSaved = getLastId();
+    if (!params.get("id") && lastSaved) sidInput.value = lastSaved;
 
     function renderError(msg) {
       const errBox = document.getElementById("errorBox");
@@ -163,12 +337,44 @@
       errBox.style.display = "block";
     }
 
+    function buildYearCard(opts) {
+      const { title, cls, score, max, rank, open, subjects } = opts;
+      const pct = typeof score === "number" && max > 0 ? Math.min(100, (score / max) * 100) : 0;
+      const scoreTxt = typeof score === "number" ? `${fmtNum(score)} <small>/ ${max}</small>` : "-";
+      const rankPill = typeof rank === "number" ? `<span class="year-pill-rank tabular">${esc(t("rankLbl"))} #${rank}</span>` : "";
+      const bodyHtml = subjects && subjects.length
+        ? `<div class="subject-mini-grid">${subjects.map((sub) => {
+            const sp = typeof sub.val === "number" && sub.max > 0 ? Math.min(100, (sub.val / sub.max) * 100) : 0;
+            return `<div class="subject-mini-card">
+              <div class="subject-mini-top"><span dir="auto">${esc(sub.name)}</span><span class="tabular" style="opacity:.7;">${sub.val !== null && sub.max ? sp.toFixed(0) + "%" : ""}</span></div>
+              <div class="subject-mini-score tabular">${typeof sub.val === "number" ? fmtNum(sub.val) : esc(sub.val ?? "-")} <small>/ ${sub.max}</small></div>
+              <div class="subject-mini-bar"><span style="width:${sp.toFixed(1)}%"></span></div>
+            </div>`;
+          }).join("")}</div>`
+        : "";
+      return `
+      <div class="year-card ${open ? "is-open" : ""}">
+        <button type="button" class="year-card-head" onclick="toggleYearCard(this)">
+          <div>
+            <div class="year-card-meta">
+              <span class="year-card-title">${esc(title)}</span>
+              ${rankPill}
+              <span class="year-card-score tabular">${scoreTxt} ${typeof score === "number" ? `<small>(${pct.toFixed(1)}%)</small>` : ""}</span>
+            </div>
+            <div class="year-progress-track"><div class="year-progress-fill ${cls}" style="width:${pct.toFixed(1)}%"></div></div>
+          </div>
+          ${bodyHtml ? `<svg class="year-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>` : ""}
+        </button>
+        ${bodyHtml ? `<div class="year-card-body">${bodyHtml}</div>` : ""}
+      </div>`;
+    }
+
     function render(sid) {
+      saveLastId(sid);
       const resultsArea = document.getElementById("resultsArea");
       const errBox = document.getElementById("errorBox");
       errBox.style.display = "none";
       resultsArea.innerHTML = "";
-
       const rec = students[sid];
 
       /* ── NEED MODE ── */
@@ -185,14 +391,9 @@
           renderError("Student not found, incomplete grades, or invalid target percentage.");
           return;
         }
-
-        const curMax = constants.CURRENT_TOTAL_MAX;
-        const workMax = constants.FIFTH_YEAR_WORK_MAX;
-        const fifthMax = constants.FIFTH_YEAR_TOTAL_MAX;
-        const remMax = constants.REMAINING_5TH_YEAR_MAX;
-        const grandMax = constants.GRAND_TOTAL_MAX;
-        const first4Max = curMax - workMax;
-
+        const curMax = constants.CURRENT_TOTAL_MAX, workMax = constants.FIFTH_YEAR_WORK_MAX,
+              fifthMax = constants.FIFTH_YEAR_TOTAL_MAX, remMax = constants.REMAINING_5TH_YEAR_MAX,
+              grandMax = constants.GRAND_TOTAL_MAX, first4Max = curMax - workMax;
         const currentPct = (total / curMax) * 100;
         const first4Score = total - fifthWork;
         const reqTotal = (tp / 100) * grandMax;
@@ -203,72 +404,50 @@
         const maxPossiblePct = ((total + remMax) / grandMax) * 100;
         const alreadyAchieved = reqRem <= 0;
 
-        let deltaCls = "delta-positive";
-        let deltaText = `Need ${req5th.toFixed(2)} / ${fifthMax} (${req5thPct.toFixed(2)}%)`;
-        if (alreadyAchieved) {
-          deltaCls = "delta-neutral";
-          deltaText = "Target Achieved";
-        } else if (reqRemPct > 100) {
-          deltaCls = "delta-negative";
-          deltaText = `Exceeds Max (${maxPossiblePct.toFixed(2)}%)`;
-        }
+        let deltaCls = "delta-positive", deltaText = `Need ${req5th.toFixed(2)} / ${fifthMax} (${req5thPct.toFixed(2)}%)`;
+        if (alreadyAchieved) { deltaCls = "delta-neutral"; deltaText = "Target Achieved"; }
+        else if (reqRemPct > 100) { deltaCls = "delta-negative"; deltaText = `Exceeds Max (${maxPossiblePct.toFixed(2)}%)`; }
 
-        let callout = "";
-        if (alreadyAchieved) {
-          callout = `<div class="status-callout is-success">Target cumulative percentage <strong class="tabular">${tp.toFixed(2)}%</strong> is already secured. Your cumulative total through 5th-year coursework (<strong class="tabular">${total.toFixed(2)}</strong>) already exceeds <strong class="tabular">${reqTotal.toFixed(2)}</strong>.</div>`;
-        } else if (reqRemPct > 100) {
-          callout = `<div class="status-callout is-danger">Reaching <strong class="tabular">${tp.toFixed(2)}%</strong> requires a full 5th-year total of <strong class="tabular">${req5th.toFixed(2)} / ${fifthMax}</strong> (<strong class="tabular">${req5thPct.toFixed(2)}%</strong> of 5th year), meaning <strong class="tabular">${reqRem.toFixed(2)}</strong> marks out of <strong class="tabular">${remMax}</strong> remaining marks (<strong class="tabular">${reqRemPct.toFixed(2)}%</strong>), which exceeds the maximum possible cumulative score (<strong class="tabular">${maxPossiblePct.toFixed(2)}%</strong>).</div>`;
-        } else if (req5thPct < 60) {
-          callout = `<div class="status-callout is-danger">This cumulative target corresponds to a full 5th-year total of <strong class="tabular">${req5th.toFixed(2)} / ${fifthMax}</strong> (<strong class="tabular">${req5thPct.toFixed(2)}%</strong>) and <strong class="tabular">${reqRem.toFixed(2)} / ${remMax}</strong> remaining (<strong class="tabular">${reqRemPct.toFixed(2)}%</strong>), which falls below the 60% 5th-year passing threshold.</div>`;
-        } else {
-          callout = `<div class="status-callout is-success">To reach <strong class="tabular">${tp.toFixed(2)}%</strong> cumulative, you need <strong class="tabular">${req5th.toFixed(2)} / ${fifthMax}</strong> total in 5th year (<strong class="tabular">${req5thPct.toFixed(2)}%</strong> of 5th year). With <strong class="tabular">${fifthWork.toFixed(2)} / ${workMax}</strong> already earned in coursework, you need <strong class="tabular">${reqRem.toFixed(2)} / ${remMax}</strong> (<strong class="tabular">${reqRemPct.toFixed(2)}%</strong>) in the remaining exams.</div>`;
-        }
+        const callout = alreadyAchieved
+          ? `<div class="status-callout is-success">Target <strong class="tabular">${tp.toFixed(2)}%</strong> is already secured! Current total (<strong class="tabular">${total.toFixed(2)}</strong>) already exceeds <strong class="tabular">${reqTotal.toFixed(2)}</strong>.</div>`
+          : reqRemPct > 100
+          ? `<div class="status-callout is-danger">Reaching <strong class="tabular">${tp.toFixed(2)}%</strong> requires <strong class="tabular">${reqRem.toFixed(2)} / ${remMax}</strong> remaining (<strong class="tabular">${reqRemPct.toFixed(2)}%</strong>), exceeding the maximum possible (<strong class="tabular">${maxPossiblePct.toFixed(2)}%</strong>).</div>`
+          : req5thPct < 60
+          ? `<div class="status-callout is-danger">This target falls below the 60% 5th-year passing threshold (<strong class="tabular">${req5th.toFixed(2)} / ${fifthMax}</strong>).</div>`
+          : `<div class="status-callout is-success">To reach <strong class="tabular">${tp.toFixed(2)}%</strong> cumulative, you need <strong class="tabular">${req5th.toFixed(2)} / ${fifthMax}</strong> total in 5th year (<strong class="tabular">${reqRem.toFixed(2)} / ${remMax}</strong> in remaining exams).</div>`;
 
         resultsArea.innerHTML = `
-        <section class="panel" aria-label="Required 5th year analysis">
+        <section class="panel apple-enter">
           <div class="student-heading-row">
             <h2 class="student-name" dir="auto">${esc(raw.NAME)}</h2>
-            <span class="mono-badge tabular">CURRENT TOTAL ${total.toFixed(2)} / ${curMax}</span>
+            <div class="report-actions">
+              <span class="mono-badge tabular">${total.toFixed(2)} / ${curMax}</span>
+              <button type="button" class="btn-ghost" onclick="window.print()">${esc(t("printPdf"))}</button>
+            </div>
           </div>
           <div class="compare-grid">
-            <div class="compare-box">
-              <span class="compare-label">Current Cumulative %</span>
-              <span class="compare-value tabular">${currentPct.toFixed(2)}%</span>
-            </div>
+            <div class="compare-box"><span class="compare-label">Current Cumulative %</span><span class="compare-value tabular">${currentPct.toFixed(2)}%</span></div>
             <div class="compare-delta ${deltaCls} tabular">${deltaText}</div>
-            <div class="compare-box">
-              <span class="compare-label">Target Cumulative %</span>
-              <span class="compare-value tabular">${tp.toFixed(2)}%</span>
-            </div>
+            <div class="compare-box"><span class="compare-label">Target Cumulative %</span><span class="compare-value tabular">${tp.toFixed(2)}%</span></div>
           </div>
           <div class="stat-strip">
-            <div class="stat-item"><span class="stat-label">Full 5th Year Needed (of ${fifthMax})</span><span class="stat-value is-accent tabular">${req5th.toFixed(2)} (${req5thPct.toFixed(2)}%)</span></div>
-            <div class="stat-item"><span class="stat-label">5th Work Earned (of ${workMax})</span><span class="stat-value tabular">${fifthWork.toFixed(2)}</span></div>
-            <div class="stat-item"><span class="stat-label">Remaining Needed (of ${remMax})</span><span class="stat-value tabular">${reqRem.toFixed(2)} (${reqRemPct.toFixed(2)}%)</span></div>
-            <div class="stat-item"><span class="stat-label">Years 1 to 4 (of ${first4Max})</span><span class="stat-value tabular">${first4Score.toFixed(2)}</span></div>
+            <div class="stat-item"><span class="stat-label">Full 5th Year Needed</span><span class="stat-value is-accent tabular">${req5th.toFixed(2)} (${req5thPct.toFixed(2)}%)</span></div>
+            <div class="stat-item"><span class="stat-label">5th Work Earned</span><span class="stat-value tabular">${fifthWork.toFixed(2)} / ${workMax}</span></div>
+            <div class="stat-item"><span class="stat-label">Remaining Needed</span><span class="stat-value tabular">${reqRem.toFixed(2)} / ${remMax}</span></div>
+            <div class="stat-item"><span class="stat-label">Years 1 to 4</span><span class="stat-value tabular">${first4Score.toFixed(2)} / ${first4Max}</span></div>
           </div>
           ${callout}
-          <figure class="chart-figure">
-            <figcaption class="chart-caption">5th Year &amp; Remaining Marks Breakdown</figcaption>
-            <canvas id="canvasNeed"></canvas>
-          </figure>
+          <figure class="chart-figure"><figcaption class="chart-caption">5th Year &amp; Remaining Marks Breakdown</figcaption><canvas id="canvasNeed"></canvas></figure>
         </section>`;
 
         window.drawRemaining5thYearPlot(document.getElementById("canvasNeed"), {
-          fifthWork,
-          currentTotal: total,
-          requiredRemaining: reqRem,
-          targetPercentage: tp,
-          workMax,
-          fifthTotalMax: fifthMax,
-          remMax,
-          currentTotalMax: curMax,
-          grandTotalMax: grandMax,
+          fifthWork, currentTotal: total, requiredRemaining: reqRem, targetPercentage: tp,
+          workMax, fifthTotalMax: fifthMax, remMax, currentTotalMax: curMax, grandTotalMax: grandMax,
         });
         return;
       }
 
-      /* ── DISTANCE MODE (Exact Target Rank Logic) ── */
+      /* ── DISTANCE MODE ── */
       if (mode === "distance") {
         const targetRank = parseInt(targetRankInput.value, 10);
         if (!rec || isNaN(targetRank) || targetRank < 1 || targetRank > sortedScores.length) {
@@ -284,25 +463,19 @@
         const currentRank = valid_totals.filter((v) => v > currentScore).length + 1;
         const targetScore = sortedScores[targetRank - 1];
         const pointsNeeded = Math.round((targetScore - currentScore) * 100) / 100;
-
-        let deltaCls = "delta-neutral", deltaTxt = "At Target Rank", callout = "";
+        let deltaCls = "delta-neutral", deltaTxt = "At Target Rank", callout = `<div class="status-callout is-success">Matched at target rank <strong class="tabular">#${targetRank}</strong>.</div>`;
         if (pointsNeeded > 0) {
-          deltaCls = "delta-negative";
-          deltaTxt = `${pointsNeeded} Marks Behind`;
-          callout = `<div class="status-callout is-warning">The gap between your current rank (<strong class="tabular">#${currentRank}</strong>) and target rank (<strong class="tabular">#${targetRank}</strong>) is <strong class="tabular">${pointsNeeded}</strong> marks.</div>`;
-        } else if (pointsNeeded === 0) {
-          callout = `<div class="status-callout is-success">You are currently matched at target rank <strong class="tabular">#${targetRank}</strong>.</div>`;
-        } else {
-          deltaCls = "delta-positive";
-          deltaTxt = `${Math.abs(pointsNeeded)} Marks Ahead`;
-          callout = `<div class="status-callout is-success">You are ahead of target rank <strong class="tabular">#${targetRank}</strong> by <strong class="tabular">${Math.abs(pointsNeeded)}</strong> marks.</div>`;
+          deltaCls = "delta-negative"; deltaTxt = `${pointsNeeded} Marks Behind`;
+          callout = `<div class="status-callout is-warning">Gap between rank <strong class="tabular">#${currentRank}</strong> and target <strong class="tabular">#${targetRank}</strong> is <strong class="tabular">${pointsNeeded}</strong> marks.</div>`;
+        } else if (pointsNeeded < 0) {
+          deltaCls = "delta-positive"; deltaTxt = `${Math.abs(pointsNeeded)} Marks Ahead`;
+          callout = `<div class="status-callout is-success">Ahead of target rank <strong class="tabular">#${targetRank}</strong> by <strong class="tabular">${Math.abs(pointsNeeded)}</strong> marks.</div>`;
         }
-
         resultsArea.innerHTML = `
-        <section class="panel" aria-label="Distance analysis result">
+        <section class="panel apple-enter">
           <div class="student-heading-row">
             <h2 class="student-name" dir="auto">${esc(raw.NAME)}</h2>
-            <span class="mono-badge tabular">CUMULATIVE BASE ${constants.CURRENT_TOTAL_MAX}</span>
+            <span class="mono-badge tabular">SCALE ${constants.CURRENT_TOTAL_MAX}</span>
           </div>
           <div class="compare-grid">
             <div class="compare-box"><span class="compare-label">Current Rank</span><span class="compare-value tabular">#${currentRank}</span></div>
@@ -314,7 +487,7 @@
         return;
       }
 
-      /* ── SEARCH MODE ── */
+      /* ── SEARCH MODE (Collapsible Year Cards + Interactive Theme Charts) ── */
       if (!rec) {
         renderError(`No student found matching ID "${sid}".`);
         return;
@@ -324,40 +497,28 @@
       const total = typeof raw.TOTAL === "number" ? raw.TOTAL : null;
       const fifthWork = typeof raw["FIFTH YEAR WORK"] === "number" ? raw["FIFTH YEAR WORK"] : null;
       const totalRank = typeof raw["TOTAL RANK"] === "number" ? raw["TOTAL RANK"] : null;
-      const percentile =
-        total !== null
-          ? Math.round((valid_totals.filter((v) => v < total).length / valid_totals.length) * 100)
-          : null;
-      const pctDisp = raw.PERCENTAGE !== null && raw.PERCENTAGE !== undefined ? fmtVal("PERCENTAGE", raw.PERCENTAGE) : "-";
-
-      let html = `
-      <section class="panel" aria-label="Student grade summary">
-        <div class="student-heading-row">
-          <h2 class="student-name" dir="auto">${esc(raw.NAME)}</h2>
-          <span class="mono-badge tabular">ID ${esc(sid)}</span>
-        </div>
-        <div class="stat-strip">
-          <div class="stat-item"><span class="stat-label">Total Rank</span><span class="stat-value is-accent tabular">${totalRank !== null ? "#" + totalRank : "-"}</span></div>
-          <div class="stat-item"><span class="stat-label">Percentage</span><span class="stat-value tabular">${pctDisp}</span></div>
-          <div class="stat-item"><span class="stat-label">Total (of ${constants.CURRENT_TOTAL_MAX})</span><span class="stat-value tabular">${total !== null ? Math.round(total * 100) / 100 : "-"}</span></div>
-          <div class="stat-item"><span class="stat-label">5th Work (of ${constants.FIFTH_YEAR_WORK_MAX})</span><span class="stat-value tabular">${fifthWork !== null ? Math.round(fifthWork * 100) / 100 : "-"}</span></div>
-          ${percentile !== null ? `<div class="stat-item"><span class="stat-label">Class Percentile</span><span class="stat-value tabular">${percentile}th</span></div>` : ""}
-        </div>
-        <div class="table-wrap-compact">
-          <h3 class="section-heading">Academic Breakdown</h3>
-          <div class="table-frame is-compact">
-            <div class="data-scroll-x">
-              <table class="data-table">
-                <thead><tr><th>Subject / Metric</th><th style="text-align: center;">Score / Rank</th></tr></thead>
-                <tbody>`;
-
+      const percentile = total !== null ? Math.round((valid_totals.filter((v) => v < total).length / valid_totals.length) * 100) : null;
+      const pctDisp = typeof raw.PERCENTAGE === "number" ? `${(raw.PERCENTAGE <= 1 ? raw.PERCENTAGE * 100 : raw.PERCENTAGE).toFixed(2)}%` : "-";
       const dispMap = constants.SUBJECT_DISPLAY_MAP;
-      for (const [k, v] of Object.entries(raw)) {
-        if (k === "ID" || k === "NAME") continue;
-        const cleanKey = dispMap[k] || k.trim();
-        html += `<tr class="${getRowClass(cleanKey)}"><td class="subject-cell">${esc(cleanKey)}</td><td class="mark-cell tabular">${esc(fmtVal(cleanKey, v))}</td></tr>`;
-      }
-      html += `</tbody></table></div></div></div></section>`;
+
+      const fifthSubjects = Object.keys(dispMap).map((k) => ({
+        name: dispMap[k],
+        val: raw[k] ?? null,
+        max: YEAR_MAXES[k],
+      }));
+      const stepSubjects = ["COMMUNICATION", "PROFESSIONALISM", "RESEARCH"].map((k) => ({
+        name: k.charAt(0) + k.slice(1).toLowerCase(),
+        val: raw[k] ?? null,
+        max: YEAR_MAXES[k],
+      }));
+
+      const yearCardsHtml = [
+        buildYearCard({ title: t("yr1"), cls: "is-y1", score: raw["FIRST YEAR"], max: YEAR_MAXES["FIRST YEAR"], rank: raw["FIRST YEAR RANK"], open: false, subjects: [] }),
+        buildYearCard({ title: t("yr2"), cls: "is-y2", score: raw["SECOND YEAR"], max: YEAR_MAXES["SECOND YEAR"], rank: raw["SECOND YEAR RANK"], open: false, subjects: [] }),
+        buildYearCard({ title: t("yr3"), cls: "is-y3", score: raw["THIRD YEAR"], max: YEAR_MAXES["THIRD YEAR"], rank: raw["THIRD YEAR RANK"], open: false, subjects: [] }),
+        buildYearCard({ title: t("yr4"), cls: "is-y4", score: raw["FOURTH YEAR"], max: YEAR_MAXES["FOURTH YEAR"], rank: raw["FOURTH YEAR RANK"], open: true, subjects: stepSubjects }),
+        buildYearCard({ title: t("yr5"), cls: "is-y5", score: fifthWork, max: YEAR_MAXES["FIFTH YEAR WORK"], rank: raw["FIFTH YEAR WORK RANK"], open: true, subjects: fifthSubjects }),
+      ].join("");
 
       const rankCols = [
         ["FIRST YEAR RANK", "FIRST YEAR"],
@@ -366,41 +527,50 @@
         ["FOURTH YEAR RANK C", "FOURTH YEAR"],
         ["FIFTH YEAR WORK RANK C", "5TH YEAR WORK"],
       ];
-      const rankPts = rankCols
-        .filter(([col]) => typeof ranks[col] === "number")
-        .map(([col, lbl]) => ({ label: lbl, val: ranks[col] }));
+      const rankPts = rankCols.filter(([c]) => typeof ranks[c] === "number").map(([c, l]) => ({ label: l, val: ranks[c] }));
 
-      if (total !== null || rankPts.length > 0 || fifthWork !== null) {
-        html += `<section class="charts-stack" aria-label="Performance charts">`;
-        if (total !== null) {
-          html += `<figure class="chart-figure"><figcaption class="chart-caption">Student Score Distribution</figcaption><canvas id="canvasHist"></canvas></figure>`;
-        }
-        if (rankPts.length > 0) {
-          html += `<figure class="chart-figure"><figcaption class="chart-caption">Cumulative Rank Progress</figcaption><canvas id="canvasRank"></canvas></figure>`;
-        }
-        if (fifthWork !== null) {
-          html += `<figure class="chart-figure"><figcaption class="chart-caption">5th Year &amp; Remaining Marks Analysis</figcaption><canvas id="canvasRemaining"></canvas></figure>`;
-        }
-        html += `</section>`;
-      }
+      const compareStripHtml = total !== null ? `
+        <div class="chart-compare-strip">
+          <div class="chart-compare-pill"><span>${esc(t("higherThan"))}</span><strong class="tabular">${percentile}%</strong></div>
+          <div class="chart-compare-pill"><span>${esc(t("vsAvg"))}</span><strong class="tabular" style="color:${total >= classAvg ? "#10b981" : "#ef4444"};">${total >= classAvg ? "+" : ""}${(total - classAvg).toFixed(1)}</strong></div>
+          <div class="chart-compare-pill"><span>${esc(t("gapTop"))}</span><strong class="tabular">-${(sortedScores[0] - total).toFixed(1)}</strong></div>
+        </div>` : "";
 
-      resultsArea.innerHTML = html;
+      resultsArea.innerHTML = `
+      <section class="panel apple-enter">
+        <div class="student-heading-row">
+          <div>
+            <h2 class="student-name" dir="auto">${esc(raw.NAME)}</h2>
+            <span class="mono-badge tabular">ID ${esc(sid)} · ${esc(raw.PROGRAM || "")}</span>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="btn-ghost" onclick="copyStudentLink('${esc(sid)}','${mode}',this)">${esc(t("copyLink"))}</button>
+            <button type="button" class="btn-ghost" onclick="window.print()">${esc(t("printPdf"))}</button>
+          </div>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-item"><span class="stat-label">Total Rank</span><span class="stat-value is-accent tabular">${totalRank !== null ? "#" + totalRank : "-"}</span></div>
+          <div class="stat-item"><span class="stat-label">Percentage</span><span class="stat-value tabular">${pctDisp}</span></div>
+          <div class="stat-item"><span class="stat-label">Total (of ${constants.CURRENT_TOTAL_MAX})</span><span class="stat-value tabular">${total !== null ? total.toFixed(2) : "-"}</span></div>
+          <div class="stat-item"><span class="stat-label">5th Work (of ${constants.FIFTH_YEAR_WORK_MAX})</span><span class="stat-value tabular">${fifthWork !== null ? fifthWork.toFixed(2) : "-"}</span></div>
+          ${percentile !== null ? `<div class="stat-item"><span class="stat-label">Class Percentile</span><span class="stat-value tabular">${percentile}th</span></div>` : ""}
+        </div>
+        <h3 class="section-heading" style="margin-top:22px;">${esc(t("academicBreakdown"))}</h3>
+        <div class="year-cards-stack">${yearCardsHtml}</div>
+      </section>
+      <section class="charts-stack apple-enter" style="margin-top:18px;">
+        ${total !== null ? `<figure class="chart-figure"><figcaption class="chart-caption">Student Score Distribution</figcaption>${compareStripHtml}<canvas id="canvasHist"></canvas></figure>` : ""}
+        ${rankPts.length ? `<figure class="chart-figure"><figcaption class="chart-caption">Cumulative Rank Progress</figcaption><canvas id="canvasRank"></canvas></figure>` : ""}
+        ${fifthWork !== null ? `<figure class="chart-figure"><figcaption class="chart-caption">5th Year &amp; Remaining Marks Analysis</figcaption><canvas id="canvasRemaining"></canvas></figure>` : ""}
+      </section>`;
 
-      if (total !== null) {
-        window.drawScoreDistribution(document.getElementById("canvasHist"), valid_totals, total, constants.CURRENT_TOTAL_MAX);
-      }
-      if (rankPts.length > 0) {
-        window.drawRankProgress(document.getElementById("canvasRank"), rankPts);
-      }
+      if (total !== null) window.drawScoreDistribution(document.getElementById("canvasHist"), valid_totals, total, constants.CURRENT_TOTAL_MAX);
+      if (rankPts.length) window.drawRankProgress(document.getElementById("canvasRank"), rankPts);
       if (fifthWork !== null) {
         window.drawRemaining5thYearPlot(document.getElementById("canvasRemaining"), {
-          fifthWork,
-          currentTotal: total,
-          workMax: constants.FIFTH_YEAR_WORK_MAX,
-          fifthTotalMax: constants.FIFTH_YEAR_TOTAL_MAX,
-          remMax: constants.REMAINING_5TH_YEAR_MAX,
-          currentTotalMax: constants.CURRENT_TOTAL_MAX,
-          grandTotalMax: constants.GRAND_TOTAL_MAX,
+          fifthWork, currentTotal: total,
+          workMax: constants.FIFTH_YEAR_WORK_MAX, fifthTotalMax: constants.FIFTH_YEAR_TOTAL_MAX,
+          remMax: constants.REMAINING_5TH_YEAR_MAX, currentTotalMax: constants.CURRENT_TOTAL_MAX, grandTotalMax: constants.GRAND_TOTAL_MAX,
         });
       }
     }
@@ -409,6 +579,13 @@
       e.preventDefault();
       const sid = sidInput.value.trim();
       if (sid) render(sid);
+    });
+
+    window.addEventListener("cliniq:langchange", () => {
+      syncModeCopy();
+      renderCohortCard(data);
+      const cur = sidInput.value.trim();
+      if (cur && document.getElementById("resultsArea").innerHTML) render(cur);
     });
 
     const urlId = params.get("id");
@@ -422,12 +599,13 @@
 
   /* ── RESIDENCY MATCHING PAGE ───────────────────────────────────── */
   window.initCliniqResidency = async function () {
+    applyLangUI();
     const params = new URLSearchParams(window.location.search);
     const year = ["2024", "2025", "2026"].includes(params.get("year")) ? params.get("year") : "2026";
     document.title = `Residency Matching ${year} | CliniQ Ranking`;
     document.getElementById("resYearTitle").textContent = `Residency Matching ${year}`;
     document.getElementById("resYearPill").textContent = `${year} COHORT`;
-    document.getElementById("resSub").textContent = `Complete ${year} residency placement list ordered by class rank, showing assigned hospital, post status, and official round notes.`;
+    document.getElementById("resSub").textContent = `Complete ${year} residency placement list ordered by class rank.`;
     document.getElementById("resSummaryTitle").textContent = `${year} Placement Summary`;
     document.getElementById("resDirTitle").textContent = `${year} Placement Directory`;
 
@@ -440,7 +618,6 @@
     const rows = data.years[year] || [];
     const hasHospital = rows.some((r) => r.HOSPITAL && r.HOSPITAL !== "-");
     const hasNotes = rows.some((r) => r.NOTES && r.NOTES !== "-");
-
     const boast = rows.filter((r) => String(r.STATUS).trim() === "بوست").length;
     const noboast = rows.filter((r) => String(r.STATUS).trim() === "بدون بوست").length;
     const waiting = rows.filter((r) => String(r.STATUS).trim() === "ويتنج").length;
@@ -455,29 +632,26 @@
     document.getElementById("compWait").textContent = waiting;
     document.getElementById("compAbsent").textContent = absent;
 
-    const thead = document.getElementById("resTableHead");
-    thead.innerHTML = `<tr><th>Rank</th><th>Specialty / Residency</th>${hasHospital ? "<th>Hospital</th>" : ""}<th>Status</th>${hasNotes ? "<th>Notes</th>" : ""}</tr>`;
+    document.getElementById("resTableHead").innerHTML =
+      `<tr><th>Rank</th><th>Specialty / Residency</th>${hasHospital ? "<th>Hospital</th>" : ""}<th>Status</th>${hasNotes ? "<th>Notes</th>" : ""}</tr>`;
 
-    const tbody = document.getElementById("resTableBody");
-    tbody.innerHTML = rows
-      .map((row) => {
-        const st = String(row.STATUS || "").trim();
-        let trCls = "row-nopost", pillCls = "is-nopost";
-        if (st === "بوست") { trCls = "row-post"; pillCls = "is-post"; }
-        else if (st === "ويتنج") { trCls = "row-waiting"; pillCls = "is-waiting"; }
-        else if (st === "لم يحضر") { trCls = "row-absent"; pillCls = "is-absent"; }
-        return `<tr class="${trCls}">
-          <td class="mark-cell tabular" dir="auto">${esc(row.RANK || "-")}</td>
-          <td class="subject-cell" dir="auto">${esc(row.RESIDENCY || "-")}</td>
-          ${hasHospital ? `<td dir="auto">${esc(row.HOSPITAL || "-")}</td>` : ""}
-          <td><span class="status-pill ${pillCls}" dir="auto">${esc(st || "-")}</span></td>
-          ${hasNotes ? `<td dir="auto">${esc(row.NOTES || "-")}</td>` : ""}
-        </tr>`;
-      })
-      .join("");
+    document.getElementById("resTableBody").innerHTML = rows.map((row) => {
+      const st = String(row.STATUS || "").trim();
+      let trCls = "row-nopost", pillCls = "is-nopost";
+      if (st === "بوست") { trCls = "row-post"; pillCls = "is-post"; }
+      else if (st === "ويتنج") { trCls = "row-waiting"; pillCls = "is-waiting"; }
+      else if (st === "لم يحضر") { trCls = "row-absent"; pillCls = "is-absent"; }
+      return `<tr class="${trCls}">
+        <td class="mark-cell tabular" dir="auto">${esc(row.RANK || "-")}</td>
+        <td class="subject-cell" dir="auto">${esc(row.RESIDENCY || "-")}</td>
+        ${hasHospital ? `<td dir="auto">${esc(row.HOSPITAL || "-")}</td>` : ""}
+        <td><span class="status-pill ${pillCls}" dir="auto">${esc(st || "-")}</span></td>
+        ${hasNotes ? `<td dir="auto">${esc(row.NOTES || "-")}</td>` : ""}
+      </tr>`;
+    }).join("");
   };
 
-  /* ── RESIDENCY PREDICTION PAGE (1:1 Tabs, Chips, Prob Bars, Top 3) */
+  /* ── RESIDENCY PREDICTION PAGE (with Rank Gap Badges + PDF Export) */
   function calcProb(studentRank, minRank, maxRank) {
     if (maxRank === 0) return 0;
     if (studentRank <= minRank) return 99.0;
@@ -489,20 +663,17 @@
     }
     const span = maxRank - minRank;
     if (span === 0) return studentRank === minRank ? 85.0 : 50.0;
-    const pos = studentRank - minRank;
-    return Math.round((95.0 - 45.0 * (pos / span)) * 10) / 10;
+    return Math.round((95.0 - 45.0 * ((studentRank - minRank) / span)) * 10) / 10;
   }
 
   function getSummaryTop3(postPreds) {
     if (!postPreds.length) return [];
     const maxMinRank = Math.max(...postPreds.map((p) => p.min_rank)) || 1;
-    const scored = postPreds.map((p) => {
-      const probNorm = p.probability / 100;
-      const prestige = 0.15 + 0.85 * (1 - p.min_rank / maxMinRank);
-      return { score: probNorm * prestige, p };
-    });
-    scored.sort((a, b) => b.score - a.score);
-    return scored.slice(0, 3).map((x) => x.p);
+    return [...postPreds]
+      .map((p) => ({ score: (p.probability / 100) * (0.15 + 0.85 * (1 - p.min_rank / maxMinRank)), p }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((x) => x.p);
   }
 
   window.switchPredTab = function (tab, btn) {
@@ -516,8 +687,7 @@
     document.querySelectorAll("#pane-" + tab + " .chip-btn").forEach((b) => b.classList.remove("is-active"));
     btn.classList.add("is-active");
     document.querySelectorAll("#tbl-" + tab + " tbody tr").forEach((r) => {
-      const prob = parseFloat(r.dataset.prob);
-      const yrs = r.dataset.yrs || "";
+      const prob = parseFloat(r.dataset.prob), yrs = r.dataset.yrs || "";
       let show = true;
       if (type === "high") show = prob >= 60;
       if (type === "y25") show = yrs.indexOf("2025") !== -1;
@@ -529,12 +699,12 @@
   window.lsearchPred = function (tab) {
     const q = (document.getElementById(tab + "-search").value || "").toLowerCase();
     document.querySelectorAll("#tbl-" + tab + " tbody tr").forEach((r) => {
-      const spec = (r.dataset.spec || "").toLowerCase();
-      r.style.display = spec.indexOf(q) !== -1 ? "" : "none";
+      r.style.display = (r.dataset.spec || "").toLowerCase().indexOf(q) !== -1 ? "" : "none";
     });
   };
 
   window.initCliniqPredict = async function () {
+    applyLangUI();
     const [stuData, resData] = await Promise.all([loadStudents(), loadResidency()]);
     const stats = resData.pred_stats;
     document.getElementById("predTracksPill").textContent = `${stats.pairs_count} TRACKS`;
@@ -544,10 +714,15 @@
     document.getElementById("predPairs").textContent = stats.pairs_count;
     document.getElementById("predTotalValid").textContent = stats.records_count;
 
+    const idInput = document.getElementById("predictStudentId");
+    const lastId = getLastId();
+    if (lastId) idInput.value = lastId;
+
     const form = document.getElementById("predictForm");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const sid = document.getElementById("predictStudentId").value.trim();
+      const sid = idInput.value.trim();
+      saveLastId(sid);
       const errBox = document.getElementById("predictError");
       const outBox = document.getElementById("predictResults");
       errBox.style.display = "none";
@@ -574,19 +749,17 @@
         grouped.get(key).push(r);
       }
 
-      const postPreds = [];
-      const nopostPreds = [];
+      const postPreds = [], nopostPreds = [];
       for (const [key, grp] of grouped.entries()) {
         const [specialty, hospital, hasPostStr] = key.split("|||");
-        const isPost = hasPostStr === "1";
         const ranks = grp.map((g) => g.rank);
-        const minR = Math.min(...ranks);
-        const maxR = Math.max(...ranks);
-        const prob = calcProb(rank, minR, maxR);
-        const years = [...new Set(grp.map((g) => g.year))].sort();
-        const item = { specialty, hospital, min_rank: minR, max_rank: maxR, years, probability: prob };
-        if (isPost) postPreds.push(item);
-        else nopostPreds.push(item);
+        const minR = Math.min(...ranks), maxR = Math.max(...ranks);
+        const item = {
+          specialty, hospital, min_rank: minR, max_rank: maxR,
+          years: [...new Set(grp.map((g) => g.year))].sort(),
+          probability: calcProb(rank, minR, maxR),
+        };
+        (hasPostStr === "1" ? postPreds : nopostPreds).push(item);
       }
       postPreds.sort((a, b) => b.probability - a.probability);
       nopostPreds.sort((a, b) => b.probability - a.probability);
@@ -595,24 +768,25 @@
       const nopostHigh = nopostPreds.filter((p) => p.probability >= 60).length;
       const top3 = getSummaryTop3(postPreds);
 
-      function renderPane(tab, list, active) {
-        const rowsHtml = list
-          .map((p, idx) => {
-            const pc = p.probability >= 60 ? "prob-high" : p.probability >= 30 ? "prob-med" : "prob-low";
-            const yrPills = p.years
-              .map((y) => `<span class="status-pill ${y === "2024" ? "is-year-24" : y === "2025" ? "is-year-25" : "is-year-26"}">${y}</span>`)
-              .join(" ");
-            return `<tr data-prob="${p.probability}" data-spec="${esc(p.specialty + " " + p.hospital)}" data-yrs="${p.years.join(",")}">
-              <td class="mark-cell tabular">${idx + 1}</td>
-              <td class="subject-cell" dir="auto">${esc(p.specialty)}</td>
-              <td dir="auto">${esc(p.hospital)}</td>
-              <td><div class="prob-wrap ${pc}"><div class="prob-track"><div class="prob-fill" style="width:${p.probability}%"></div></div><span class="prob-val tabular">${p.probability}%</span></div></td>
-              <td class="tabular">${p.min_rank} to ${p.max_rank}</td>
-              <td>${yrPills}</td>
-            </tr>`;
-          })
-          .join("");
+      function gapBadge(p) {
+        if (rank <= p.min_rank) return `<span class="gap-pill is-good tabular">+${p.min_rank - rank} ${esc(t("gapSafe"))}</span>`;
+        if (rank <= p.max_rank) return `<span class="gap-pill is-in tabular">${esc(t("gapIn"))}</span>`;
+        return `<span class="gap-pill is-low tabular">-${rank - p.max_rank} ${esc(t("gapShort"))}</span>`;
+      }
 
+      function renderPane(tab, list, active) {
+        const rowsHtml = list.map((p, idx) => {
+          const pc = p.probability >= 60 ? "prob-high" : p.probability >= 30 ? "prob-med" : "prob-low";
+          const yrPills = p.years.map((y) => `<span class="status-pill ${y === "2024" ? "is-year-24" : y === "2025" ? "is-year-25" : "is-year-26"}">${y}</span>`).join(" ");
+          return `<tr data-prob="${p.probability}" data-spec="${esc(p.specialty + " " + p.hospital)}" data-yrs="${p.years.join(",")}">
+            <td class="mark-cell tabular">${idx + 1}</td>
+            <td class="subject-cell" dir="auto">${esc(p.specialty)}</td>
+            <td dir="auto">${esc(p.hospital)}</td>
+            <td><div class="prob-wrap ${pc}"><div class="prob-track"><div class="prob-fill" style="width:${p.probability}%"></div></div><span class="prob-val tabular">${p.probability}%</span></div></td>
+            <td class="tabular">${p.min_rank} – ${p.max_rank} ${gapBadge(p)}</td>
+            <td>${yrPills}</td>
+          </tr>`;
+        }).join("");
         return `<div id="pane-${tab}" class="tab-pane ${active ? "is-active" : ""}">
           <div class="toolbar-row">
             <div class="filter-group">
@@ -625,7 +799,7 @@
           </div>
           <div class="table-frame is-directory"><div class="data-scroll-x">
             <table id="tbl-${tab}" class="data-table">
-              <thead><tr><th>#</th><th>Specialty</th><th>Hospital</th><th>Match Chance</th><th>Historical Rank Range</th><th>Cohorts</th></tr></thead>
+              <thead><tr><th>#</th><th>Specialty</th><th>Hospital</th><th>Match Chance</th><th>Rank Range &amp; Gap</th><th>Cohorts</th></tr></thead>
               <tbody>${rowsHtml}</tbody>
             </table>
           </div></div>
@@ -637,10 +811,13 @@
         : "";
 
       outBox.innerHTML = `
-      <section class="panel" aria-label="Prediction summary and results">
+      <section class="panel apple-enter">
         <div class="student-heading-row">
-          <h2 class="student-name" dir="auto">${esc(rec.raw.NAME)}</h2>
-          <span class="mono-badge tabular">ID ${esc(sid)} | COHORTS 2024, 2025, 2026</span>
+          <div>
+            <h2 class="student-name" dir="auto">${esc(rec.raw.NAME)}</h2>
+            <span class="mono-badge tabular">ID ${esc(sid)} | COHORTS 2024, 2025, 2026</span>
+          </div>
+          <button type="button" class="btn-ghost" onclick="window.print()">${esc(t("printPdf"))}</button>
         </div>
         <div class="stat-strip">
           <div class="stat-item"><span class="stat-label">Current Rank</span><span class="stat-value is-accent tabular">#${rank}</span></div>
@@ -649,9 +826,9 @@
           <div class="stat-item"><span class="stat-label">High Chance (&gt;= 60%)</span><span class="stat-value tabular">${postHigh + nopostHigh}</span></div>
         </div>
         <div class="status-callout is-success">
-          Based on your current cumulative rank <strong class="tabular">#${rank}</strong>, the model analyzed <strong class="tabular">${postPreds.length}</strong> with-post tracks and <strong class="tabular">${nopostPreds.length}</strong> without-post tracks from 2024, 2025, and 2026 data.${top3Text}
+          Based on your rank <strong class="tabular">#${rank}</strong>, the model analyzed <strong class="tabular">${postPreds.length}</strong> with-post and <strong class="tabular">${nopostPreds.length}</strong> without-post tracks.${top3Text}
         </div>
-        <div class="tab-strip" role="tablist" aria-label="Residency post status">
+        <div class="tab-strip" role="tablist">
           <button type="button" class="tab-btn is-active" onclick="switchPredTab('post', this)"><span>With Post</span><span class="tab-count tabular">${postPreds.length}</span></button>
           <button type="button" class="tab-btn" onclick="switchPredTab('nopost', this)"><span>Without Post</span><span class="tab-count tabular">${nopostPreds.length}</span></button>
         </div>
