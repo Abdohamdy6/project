@@ -46,43 +46,59 @@ body {
   transform: scale(0.97);
 }
 
-/* ── Translucent Floating Header (Theme-Matched!) ──────────────── */
+/* ── Translucent Floating Header (Native Card Surface!) ────────── */
 .top-banner {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky-nav, 300);
-  background: hsl(var(--primary-800) / 0.82) !important;
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border-bottom: 1px solid hsl(var(--banner-border)) !important;
-  box-shadow: 0 4px 20px hsl(var(--primary-950) / 0.14);
+  background: hsl(var(--card) / 0.84) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  box-shadow: 0 4px 20px hsl(var(--foreground) / 0.04);
 }
 
-/* ── Language Toggle Pill (matches header ink!) ────────────────── */
+.top-banner-inner {
+  gap: 10px;
+}
+
+.banner-nav {
+  gap: 4px;
+  min-width: 0;
+}
+
+.banner-nav .nav-link {
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+/* ── Language Toggle Pill (Theme-Native Surface!) ──────────────── */
 .lang-toggle {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   padding: 3px;
   border-radius: var(--radius-pill);
-  background: hsl(0 0% 100% / 0.14);
-  border: 1px solid hsl(0 0% 100% / 0.22);
+  background: hsl(var(--muted));
+  border: 1px solid hsl(var(--border));
   font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
-  color: hsl(0 0% 100% / 0.88);
+  color: hsl(var(--muted-foreground));
+  flex-shrink: 0;
 }
 
 .lang-toggle-opt {
-  padding: 4px 10px;
+  padding: 4px 9px;
   border-radius: var(--radius-pill);
   transition: background-color 200ms var(--apple-spring), color 200ms ease;
 }
 
 .lang-toggle-opt.is-active {
-  background: hsl(0 0% 100% / 0.96);
-  color: hsl(var(--primary-900));
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  background: hsl(var(--primary-600));
+  color: hsl(var(--primary-foreground));
+  box-shadow: 0 2px 6px hsl(var(--primary-600) / 0.28);
 }
 
 /* ── Fluid Segmented Mode Switcher in Hero ─────────────────────── */
@@ -104,7 +120,7 @@ body {
   position: absolute;
   top: 4px;
   bottom: 4px;
-  left: 4px;
+  inset-inline-start: 4px;
   width: calc((100% - 8px) / 3);
   border-radius: var(--radius-pill);
   background: hsl(0 0% 100% / 0.96);
@@ -353,6 +369,44 @@ html.light .apple-table tr.apple-total-row .apple-score-cell,
 .dist-fill.is-mid { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
 .dist-fill.is-low { background: hsl(var(--muted-foreground) / 0.55); }
 
+.cohort-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: center;
+}
+
+.cohort-stat-tile {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: hsl(var(--muted) / 0.55);
+  border: 1px solid hsl(var(--border) / 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cohort-stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: hsl(var(--muted-foreground));
+}
+
+.cohort-stat-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: hsl(var(--foreground));
+  line-height: 1.2;
+}
+
+.cohort-stat-sub {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+
 /* ── Action Toolbar (Print / Copy Link / Gap Badges) ───────────── */
 .report-actions {
   display: flex;
@@ -401,6 +455,10 @@ html.dark .gap-pill.is-low { background: rgba(239, 68, 68, 0.18); color: #fca5a5
   background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-card);
+}
+
+.chart-caption {
+  color: hsl(var(--card-foreground)) !important;
 }
 
 .chart-compare-strip {

@@ -249,16 +249,16 @@
         <div class="dist-bars">
           ${brackets.map((b, i) => `
             <div class="dist-row">
-              <span class="tabular" style="font-weight:700;">${b.label}</span>
+              <span class="tabular" dir="ltr" style="font-weight:700;">${b.label}</span>
               <div class="dist-track"><div class="dist-fill ${b.cls}" style="width:${(counts[i] / maxCnt * 100).toFixed(1)}%"></div></div>
-              <span class="tabular" style="text-align:end;opacity:.8;">${counts[i]} (${((counts[i] / totals.length) * 100).toFixed(1)}%)</span>
+              <span class="tabular" dir="ltr" style="text-align:end;opacity:.8;">${counts[i]} (${((counts[i] / totals.length) * 100).toFixed(1)}%)</span>
             </div>`).join("")}
         </div>
-        <div class="companion-grid" style="align-content:center;">
-          <div class="companion-cell"><span class="companion-label">${esc(t("average"))}</span><span class="companion-val tabular">${avg.toFixed(1)}</span><small class="tabular" style="opacity:.65;">${((avg / maxScale) * 100).toFixed(1)}%</small></div>
-          <div class="companion-cell"><span class="companion-label">${esc(t("median"))}</span><span class="companion-val tabular">${median.toFixed(1)}</span><small class="tabular" style="opacity:.65;">${((median / maxScale) * 100).toFixed(1)}%</small></div>
-          <div class="companion-cell"><span class="companion-label">${esc(t("topScore"))}</span><span class="companion-val tabular">${top.toFixed(1)}</span><small class="tabular" style="opacity:.65;">${((top / maxScale) * 100).toFixed(1)}%</small></div>
-          <div class="companion-cell"><span class="companion-label">Scale</span><span class="companion-val tabular">${maxScale}</span><small class="tabular" style="opacity:.65;">/ ${data.constants.GRAND_TOTAL_MAX}</small></div>
+        <div class="cohort-stat-grid">
+          <div class="cohort-stat-tile"><span class="cohort-stat-label">${esc(t("average"))}</span><span class="cohort-stat-val tabular">${avg.toFixed(1)}</span><span class="cohort-stat-sub tabular" dir="ltr">${((avg / maxScale) * 100).toFixed(1)}%</span></div>
+          <div class="cohort-stat-tile"><span class="cohort-stat-label">${esc(t("median"))}</span><span class="cohort-stat-val tabular">${median.toFixed(1)}</span><span class="cohort-stat-sub tabular" dir="ltr">${((median / maxScale) * 100).toFixed(1)}%</span></div>
+          <div class="cohort-stat-tile"><span class="cohort-stat-label">${esc(t("topScore"))}</span><span class="cohort-stat-val tabular">${top.toFixed(1)}</span><span class="cohort-stat-sub tabular" dir="ltr">${((top / maxScale) * 100).toFixed(1)}%</span></div>
+          <div class="cohort-stat-tile"><span class="cohort-stat-label">Scale</span><span class="cohort-stat-val tabular">${maxScale}</span><span class="cohort-stat-sub tabular" dir="ltr">/ ${data.constants.GRAND_TOTAL_MAX}</span></div>
         </div>
       </div>`;
   }
