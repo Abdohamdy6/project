@@ -500,25 +500,91 @@
       const percentile = total !== null ? Math.round((valid_totals.filter((v) => v < total).length / valid_totals.length) * 100) : null;
       const pctDisp = typeof raw.PERCENTAGE === "number" ? `${(raw.PERCENTAGE <= 1 ? raw.PERCENTAGE * 100 : raw.PERCENTAGE).toFixed(2)}%` : "-";
       const dispMap = constants.SUBJECT_DISPLAY_MAP;
+      const isAr = getLang() === "ar";
 
-      const fifthSubjects = Object.keys(dispMap).map((k) => ({
-        name: dispMap[k],
-        val: raw[k] ?? null,
-        max: YEAR_MAXES[k],
-      }));
-      const stepSubjects = ["COMMUNICATION", "PROFESSIONALISM", "RESEARCH"].map((k) => ({
-        name: k.charAt(0) + k.slice(1).toLowerCase(),
-        val: raw[k] ?? null,
-        max: YEAR_MAXES[k],
-      }));
+      function scoreRow(label, val, max, grp, isTotalRow) {
+        const hasNum = typeof val === "number";
+        const pct = hasNum && max > 0 ? Math.min(100, (val / max) * 100) : null;
+        const valHtml = hasNum
+          ? `${fmtNum(val)}${max ? `<small>/ ${max}</small>` : ""}`
+          : esc(val ?? "-");
+        const barHtml = pct !== null
+          ? `<div class="apple-inline-bar"><div class="apple-inline-track"><div class="apple-inline-fill ${grp}" style="width:${pct.toFixed(1)}%"></div></div><span class="apple-inline-pct">${pct.toFixed(1)}%</span></div>`
+          : "-";
+        return `<tr class="${isTotalRow ? "apple-total-row" : "apple-data-row"}">
+          <td><div class="apple-subj-cell"><span class="apple-dot ${grp}"></span><span dir="auto">${esc(label)}</span></div></td>
+          <td class="apple-score-cell tabular">${valHtml}</td>
+          <td class="apple-bar-cell">${barHtml}</td>
+        </tr>`;
+      }
 
-      const yearCardsHtml = [
-        buildYearCard({ title: t("yr1"), cls: "is-y1", score: raw["FIRST YEAR"], max: YEAR_MAXES["FIRST YEAR"], rank: raw["FIRST YEAR RANK"], open: false, subjects: [] }),
-        buildYearCard({ title: t("yr2"), cls: "is-y2", score: raw["SECOND YEAR"], max: YEAR_MAXES["SECOND YEAR"], rank: raw["SECOND YEAR RANK"], open: false, subjects: [] }),
-        buildYearCard({ title: t("yr3"), cls: "is-y3", score: raw["THIRD YEAR"], max: YEAR_MAXES["THIRD YEAR"], rank: raw["THIRD YEAR RANK"], open: false, subjects: [] }),
-        buildYearCard({ title: t("yr4"), cls: "is-y4", score: raw["FOURTH YEAR"], max: YEAR_MAXES["FOURTH YEAR"], rank: raw["FOURTH YEAR RANK"], open: true, subjects: stepSubjects }),
-        buildYearCard({ title: t("yr5"), cls: "is-y5", score: fifthWork, max: YEAR_MAXES["FIFTH YEAR WORK"], rank: raw["FIFTH YEAR WORK RANK"], open: true, subjects: fifthSubjects }),
+      function rankRow(label, val, grp) {
+        const disp = typeof val === "number" ? `<span class="apple-rank-chip">#${val}</span>` : "-";
+        return `<tr class="apple-data-row">
+          <td><div class="apple-subj-cell"><span class="apple-dot ${grp}" style="opacity:.45;"></span><span style="opacity:.78;">${esc(label)}</span></div></td>
+          <td class="apple-score-cell">${disp}</td>
+          <td class="apple-bar-cell" style="opacity:.45;">—</td>
+        </tr>`;
+      }
+
+      function groupRow(title) {
+        return `<tr class="apple-group-row"><td colspan="3">${esc(title)}</td></tr>`;
+      }
+
+      const tableRowsHtml = [
+        groupRow(isAr ? "السنة الأولى" : "First Year"),
+        scoreRow(isAr ? "مجموع سنة أولى" : "First Year", raw["FIRST YEAR"], YEAR_MAXES["FIRST YEAR"], "y1"),
+        rankRow(isAr ? "ترتيب سنة أولى" : "First Year Rank", raw["FIRST YEAR RANK"], "y1"),
+
+        groupRow(isAr ? "السنة الثانية" : "Second Year"),
+        scoreRow(isAr ? "مجموع سنة تانية" : "Second Year", raw["SECOND YEAR"], YEAR_MAXES["SECOND YEAR"], "y2"),
+        rankRow(isAr ? "ترتيب سنة تانية" : "Second Year Rank", raw["SECOND YEAR RANK"], "y2"),
+
+        groupRow(isAr ? "السنة الثالثة" : "Third Year"),
+        scoreRow(isAr ? "مجموع سنة تالتة" : "Third Year", raw["THIRD YEAR"], YEAR_MAXES["THIRD YEAR"], "y3"),
+        rankRow(isAr ? "ترتيب سنة تالتة" : "Third Year Rank", raw["THIRD YEAR RANK"], "y3"),
+
+        groupRow(isAr ? "السنة الرابعة والمواد الطولية" : "Fourth Year & Longitudinal Steps"),
+        scoreRow(isAr ? "مجموع سنة رابعة" : "Fourth Year", raw["FOURTH YEAR"], YEAR_MAXES["FOURTH YEAR"], "y4"),
+        rankRow(isAr ? "ترتيب سنة رابعة" : "Fourth Year Rank", raw["FOURTH YEAR RANK"], "y4"),
+        scoreRow("Communication", raw["COMMUNICATION"], YEAR_MAXES["COMMUNICATION"], "y4"),
+        scoreRow("Professionalism", raw["PROFESSIONALISM"], YEAR_MAXES["PROFESSIONALISM"], "y4"),
+        scoreRow("Research", raw["RESEARCH"], YEAR_MAXES["RESEARCH"], "y4"),
+
+        groupRow(isAr ? "أعمال السنة الخامسة (9 مواد)" : "Fifth Year Coursework (9 Subjects)"),
+        ...Object.keys(dispMap).map((k) => scoreRow(dispMap[k], raw[k], YEAR_MAXES[k], "y5")),
+        scoreRow(isAr ? "إجمالي أعمال خامسة" : "Fifth Year Work Total", fifthWork, YEAR_MAXES["FIFTH YEAR WORK"], "y5", true),
+        rankRow(isAr ? "ترتيب أعمال خامسة" : "Fifth Year Work Rank", raw["FIFTH YEAR WORK RANK"], "y5"),
+
+        groupRow(isAr ? "الملخص التراكمي النهائي" : "Cumulative Summary"),
+        scoreRow(isAr ? "المجموع الكلي" : "Total Score", total, constants.CURRENT_TOTAL_MAX, "tot", true),
+        `<tr class="apple-total-row">
+          <td><div class="apple-subj-cell"><span class="apple-dot tot"></span><span>${isAr ? "النسبة المئوية" : "Percentage"}</span></div></td>
+          <td class="apple-score-cell tabular">${esc(pctDisp)}</td>
+          <td class="apple-bar-cell">${total !== null ? `<span class="apple-inline-pct">${pctDisp}</span>` : "-"}</td>
+        </tr>`,
+        `<tr class="apple-total-row">
+          <td><div class="apple-subj-cell"><span class="apple-dot tot"></span><span>${isAr ? "الترتيب التراكمي العام" : "Total Class Rank"}</span></div></td>
+          <td class="apple-score-cell tabular">${totalRank !== null ? `#${totalRank}` : "-"}</td>
+          <td class="apple-bar-cell">${percentile !== null ? `<span class="apple-rank-chip">${percentile}th %ile</span>` : "-"}</td>
+        </tr>`,
       ].join("");
+
+      const breakdownTableHtml = `
+      <div class="apple-table-wrap">
+        <div class="data-scroll-x">
+          <table class="apple-table">
+            <thead>
+              <tr>
+                <th>${isAr ? "المادة / البند" : "Subject / Metric"}</th>
+                <th class="col-num">${isAr ? "الدرجة / الترتيب" : "Score / Rank"}</th>
+                <th class="col-bar">${isAr ? "النسبة" : "Progress"}</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
+        </div>
+      </div>`;
 
       const rankCols = [
         ["FIRST YEAR RANK", "FIRST YEAR"],
@@ -556,7 +622,7 @@
           ${percentile !== null ? `<div class="stat-item"><span class="stat-label">Class Percentile</span><span class="stat-value tabular">${percentile}th</span></div>` : ""}
         </div>
         <h3 class="section-heading" style="margin-top:22px;">${esc(t("academicBreakdown"))}</h3>
-        <div class="year-cards-stack">${yearCardsHtml}</div>
+        ${breakdownTableHtml}
       </section>
       <section class="charts-stack apple-enter" style="margin-top:18px;">
         ${total !== null ? `<figure class="chart-figure"><figcaption class="chart-caption">Student Score Distribution</figcaption>${compareStripHtml}<canvas id="canvasHist"></canvas></figure>` : ""}

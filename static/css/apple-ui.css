@@ -305,7 +305,197 @@ html[dir="rtl"] .apple-segmented[data-index="2"] .apple-segmented-thumb {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ── Collapsible Year Cards (#2) ───────────────────────────────── */
+/* ── Apple Inset Grouped Academic Table ────────────────────────── */
+.apple-table-wrap {
+  margin-top: 14px;
+  border-radius: 18px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.09));
+  background: var(--surface-card);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+.apple-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.92rem;
+}
+
+.apple-table thead th {
+  text-align: start;
+  padding: 12px 18px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--chart-muted);
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+}
+
+.apple-table thead th.col-num {
+  text-align: end;
+}
+
+.apple-table thead th.col-bar {
+  width: 160px;
+  text-align: end;
+}
+
+.apple-table tr.apple-group-row td {
+  padding: 9px 18px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--chart-muted);
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--border, rgba(15, 23, 42, 0.07));
+  border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.06));
+}
+
+.apple-table tr.apple-data-row td {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.055));
+  transition: background-color 140ms ease;
+}
+
+.apple-table tr.apple-data-row:last-child td {
+  border-bottom: 0;
+}
+
+.apple-table tr.apple-data-row:hover td {
+  background: rgba(33, 97, 168, 0.045);
+}
+
+html.dark .apple-table tr.apple-data-row:hover td {
+  background: rgba(96, 165, 250, 0.08);
+}
+
+.apple-subj-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.apple-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.apple-dot.y1 { background: #06b6d4; }
+.apple-dot.y2 { background: #f59e0b; }
+.apple-dot.y3 { background: #8b5cf6; }
+.apple-dot.y4 { background: #2563eb; }
+.apple-dot.y5 { background: #10b981; }
+.apple-dot.tot { background: #2161a8; }
+
+.apple-score-cell {
+  text-align: end;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.apple-score-cell small {
+  font-weight: 500;
+  opacity: 0.55;
+  margin-inline-start: 3px;
+}
+
+.apple-bar-cell {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.apple-inline-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.apple-inline-track {
+  width: 78px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.apple-inline-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.apple-inline-fill.y1 { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
+.apple-inline-fill.y2 { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.apple-inline-fill.y3 { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.apple-inline-fill.y4 { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+.apple-inline-fill.y5 { background: linear-gradient(90deg, #10b981, #34d399); }
+.apple-inline-fill.tot { background: linear-gradient(90deg, #2161a8, #38bdf8); }
+
+.apple-inline-pct {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.75;
+  min-width: 44px;
+  text-align: end;
+}
+
+.apple-rank-chip {
+  display: inline-block;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--chart-text);
+}
+
+.apple-table tr.apple-total-row td {
+  background: rgba(33, 97, 168, 0.065);
+  font-weight: 700;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+}
+
+html.dark .apple-table tr.apple-total-row td {
+  background: rgba(59, 130, 246, 0.14);
+}
+
+.apple-table tr.apple-total-row .apple-score-cell {
+  font-size: 0.98rem;
+  color: var(--brand, #2161a8);
+}
+
+html.dark .apple-table tr.apple-total-row .apple-score-cell {
+  color: #60a5fa;
+}
+
+@media (max-width: 600px) {
+  .apple-inline-track {
+    display: none;
+  }
+  .apple-table thead th.col-bar {
+    width: auto;
+  }
+  .apple-table tr.apple-data-row td,
+  .apple-table tr.apple-total-row td,
+  .apple-table thead th {
+    padding: 10px 12px;
+  }
+}
+
+/* ── Collapsible Year Cards (kept only if reused) ──────────────── */
 .year-cards-stack {
   display: flex;
   flex-direction: column;
