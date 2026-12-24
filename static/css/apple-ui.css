@@ -596,3 +596,108 @@ html.dark .gap-pill.is-low { background: rgba(239, 68, 68, 0.18); color: #fca5a5
   body { background: #fff !important; color: #000 !important; padding: 0 !important; }
   .panel, .apple-table-wrap, .chart-figure { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
 }
+
+/* ── Honors Eligibility Badge & Callout (Theme-Adaptive) ───────── */
+.student-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.honors-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.honors-pill.is-eligible {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(16, 185, 129, 0.16));
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.42);
+}
+
+html.dark .honors-pill.is-eligible {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(52, 211, 153, 0.16));
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.42);
+}
+
+.honors-pill.is-disqualified {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+html.dark .honors-pill.is-disqualified {
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.38);
+}
+
+.honors-pill.is-ineligible {
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  border-color: hsl(var(--border));
+}
+
+.honors-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.honors-banner-icon {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.honors-banner-title {
+  font-weight: 800;
+  font-size: 0.92rem;
+  margin-bottom: 2px;
+}
+
+.honors-banner.is-eligible {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.13), rgba(16, 185, 129, 0.11));
+  border-color: rgba(217, 119, 6, 0.36);
+  color: hsl(var(--foreground));
+}
+
+.honors-banner.is-eligible .honors-banner-title {
+  color: #b45309;
+}
+
+html.dark .honors-banner.is-eligible .honors-banner-title {
+  color: #fcd34d;
+}
+
+.honors-banner.is-disqualified {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.34);
+  color: hsl(var(--foreground));
+}
+
+.honors-banner.is-disqualified .honors-banner-title {
+  color: #b91c1c;
+}
+
+html.dark .honors-banner.is-disqualified .honors-banner-title {
+  color: #fca5a5;
+}

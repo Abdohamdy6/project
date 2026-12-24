@@ -70,6 +70,13 @@
       gapIn: "in range",
       gapShort: "below max",
       aboveMinSuffix: "pts",
+      honorsEligible: "Honors Eligible",
+      honorsDisqualified: "Not Eligible (Prior Fail)",
+      honorsIneligible: "Not Eligible",
+      honorsRowLabel: "Honors Eligibility",
+      honorsNoteEligible: "Cumulative grade is Excellent (≥ 85%) with no prior failed years.",
+      honorsNoteDisq: "Although cumulative grade is Excellent (≥ 85%), a prior failure / 2nd-round record was found in:",
+      honorsNoteBelow: "Below 85%",
     },
     ar: {
       navSearch: "بحث الطالب",
@@ -119,6 +126,13 @@
       gapIn: "داخل النطاق",
       gapShort: "خارج النطاق",
       aboveMinSuffix: "مركز",
+      honorsEligible: "مستحق لمرتبة الشرف",
+      honorsDisqualified: "غير مستحق (رسوب سابق)",
+      honorsIneligible: "غير مستحق",
+      honorsRowLabel: "مرتبة الشرف",
+      honorsNoteEligible: "تقديرك التراكمي امتياز (≥ 85%) ولم يسبق لك الرسوب في أي سنة.",
+      honorsNoteDisq: "رغم أن التقدير التراكمي امتياز (≥ 85%)، يوجد سجل رسوب / دور ثاني سابق في:",
+      honorsNoteBelow: "أقل من 85%",
     },
   };
 
@@ -322,6 +336,8 @@
     document.getElementById("statTotalStudents").textContent = cohort_stats.total_students;
     document.getElementById("statRankedStudents").textContent = cohort_stats.ranked_students;
     document.getElementById("statTopTotal").textContent = cohort_stats.top_total;
+    const honorsEl = document.getElementById("statHonorsEligible");
+    if (honorsEl) honorsEl.textContent = cohort_stats.honors_eligible ?? "-";
 
     renderCohortCard(data);
 
@@ -542,6 +558,10 @@
       const fifthScore = raw["FIFTH YEAR"];
       const fifthNum = typeof fifthScore === "number" ? fifthScore : null;
       const totalRank = typeof raw["TOTAL RANK"] === "number" ? raw["TOTAL RANK"] : null;
+      const honors = raw["HONORS"];
+      const failYears = raw["PRIOR_FAIL_YEARS"];
+      const isHonorsElig = honors === "مستحق لمرتبة الشرف";
+      const isHonorsDisq = honors === "غير مستحق (رسوب سابق)";
       const percentile = total !== null ? Math.round((valid_totals.filter((v) => v < total).length / valid_totals.length) * 100) : null;
       const fmtOrdinal = (n) => {
         const s = ["th", "st", "nd", "rd"], v = n % 100;
@@ -617,6 +637,16 @@
           <td class="apple-score-cell tabular">${totalRank !== null ? `#${totalRank}` : "-"}</td>
           <td class="apple-bar-cell">${percentile !== null ? `<span class="apple-rank-chip">${fmtOrdinal(percentile)} %ile</span>` : "-"}</td>
         </tr>`,
+        ...(total !== null ? [`<tr class="apple-total-row">
+          <td><div class="apple-subj-cell"><span class="apple-dot tot"></span><span>${esc(t("honorsRowLabel"))}</span></div></td>
+          <td class="apple-score-cell" colspan="2" style="text-align:end; white-space:normal;">
+            ${isHonorsElig
+              ? `<span class="honors-pill is-eligible">★ ${esc(t("honorsEligible"))}</span>`
+              : isHonorsDisq
+              ? `<span class="honors-pill is-disqualified">${esc(t("honorsDisqualified"))} · ${esc(failYears || "")}</span>`
+              : `<span class="honors-pill is-ineligible">${esc(t("honorsIneligible"))} (${esc(t("honorsNoteBelow"))}${failYears ? ` + ${esc(failYears)}` : ""})</span>`}
+          </td>
+        </tr>`] : []),
       ].join("");
 
       const breakdownTableHtml = `
@@ -651,12 +681,39 @@
           <div class="chart-compare-pill"><span>${esc(t("gapTop"))}</span><strong class="tabular">-${(sortedScores[0] - total).toFixed(1)}</strong></div>
         </div>` : "";
 
+      const honorsPillHtml = isHonorsElig
+        ? `<span class="honors-pill is-eligible">★ ${esc(t("honorsEligible"))}</span>`
+        : isHonorsDisq
+        ? `<span class="honors-pill is-disqualified">${esc(t("honorsDisqualified"))}</span>`
+        : "";
+
+      const honorsBannerHtml = total !== null && isHonorsElig
+        ? `<div class="honors-banner is-eligible" role="status">
+            <span class="honors-banner-icon" aria-hidden="true">★</span>
+            <div>
+              <div class="honors-banner-title">${esc(t("honorsEligible"))}</div>
+              <div>${esc(t("honorsNoteEligible"))}</div>
+            </div>
+          </div>`
+        : total !== null && isHonorsDisq
+        ? `<div class="honors-banner is-disqualified" role="status">
+            <span class="honors-banner-icon" aria-hidden="true">!</span>
+            <div>
+              <div class="honors-banner-title">${esc(t("honorsDisqualified"))}</div>
+              <div>${esc(t("honorsNoteDisq"))} <strong>${esc(failYears || "")}</strong>.</div>
+            </div>
+          </div>`
+        : "";
+
       resultsArea.innerHTML = `
       <section class="panel apple-enter">
         <div class="student-heading-row">
           <div>
             <h2 class="student-name" dir="auto">${esc(raw.NAME)}</h2>
-            <span class="mono-badge tabular">ID ${esc(sid)} · ${esc(raw.PROGRAM || "")}</span>
+            <div class="student-badges-row">
+              <span class="mono-badge tabular">ID ${esc(sid)} · ${esc(raw.PROGRAM || "")}</span>
+              ${honorsPillHtml}
+            </div>
           </div>
           <div class="report-actions">
             <button type="button" class="btn-ghost" onclick="copyStudentLink('${esc(sid)}','${mode}',this)">${esc(t("copyLink"))}</button>
@@ -670,6 +727,7 @@
           <div class="stat-item"><span class="stat-label">5th Year (of ${constants.FIFTH_YEAR_TOTAL_MAX})</span><span class="stat-value tabular" dir="auto">${fifthNum !== null ? fifthNum.toFixed(2) : esc(fifthScore ?? "-")}</span></div>
           ${percentile !== null ? `<div class="stat-item"><span class="stat-label">Class Percentile</span><span class="stat-value tabular">${fmtOrdinal(percentile)}</span></div>` : ""}
         </div>
+        ${honorsBannerHtml}
         <h3 class="section-heading" style="margin-top:22px;">${esc(t("academicBreakdown"))}</h3>
         ${breakdownTableHtml}
       </section>
