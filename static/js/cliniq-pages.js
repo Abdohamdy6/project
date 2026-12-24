@@ -10,16 +10,15 @@
     "COMMUNICATION": 100,
     "PROFESSIONALISM": 100,
     "RESEARCH": 150,
-    "OB/GYN (امراض النسا والتوليد)": 120,
-    "PEDIATRICS (الاطفال)": 158,
-    "PEDIATRIC SURGERY (جراحة الاطفال)": 22,
-    "ORTHOPEDICS (جراحة العظام)": 45,
-    "ANESTHESIA & ICU (التخدير والطب الحرج)": 12,
-    "OPHTHALMOLOGY (طب وجراحة العين)": 33,
-    "ENT (انف واذن)": 33,
-    "EMERGENCY & TOX (طوارئ وسموم)": 60,
-    "FAMILY MEDICINE (طب الاسرة)": 55,
-    "FIFTH YEAR WORK": 538,
+    "OB/GYN (امراض النسا والتوليد)": 300,
+    "PEDIATRICS (الاطفال)": 300,
+    "ORTHOPEDICS (جراحة العظام)": 75,
+    "ANESTHESIA & ICU (التخدير والطب الحرج)": 50,
+    "OPHTHALMOLOGY (طب وجراحة العين)": 110,
+    "ENT (انف واذن)": 110,
+    "EMERGENCY & TOX (طوارئ وسموم)": 150,
+    "FAMILY MEDICINE (طب الاسرة)": 150,
+    "FIFTH YEAR": 1245,
   };
 
   const I18N = {
@@ -35,20 +34,20 @@
       botRes: "Residency",
       botPred: "Predict",
       heroSearchTitle: "Student Grade Search",
-      heroSearchSub: "Inspect five-year academic grades, itemized 5th-year coursework, cumulative class rank, and progress charts by Student ID.",
+      heroSearchSub: "Inspect five-year academic grades, itemized 5th-year final results, cumulative class rank, and progress charts by Student ID.",
       heroDistTitle: "How Far I Am",
       heroDistSub: "Measure the exact point gap between your current cumulative rank and your target rank across the cohort.",
       heroNeedTitle: "How Much I Need",
-      heroNeedSub: "Calculate the full 5th-year score needed out of 1245 marks to reach your target cumulative percentage.",
+      heroNeedSub: "Check how your final 5th-year score (out of 1245) and cumulative total (out of 4875) compare to any target percentage.",
       panelSearchTitle: "Look Up Academic Record",
-      panelSearchSub: "Enter any cohort Student ID to load cumulative grades, collapsible year cards, and interactive charts.",
+      panelSearchSub: "Enter any cohort Student ID to load cumulative grades, itemized subjects, and interactive charts.",
       panelDistTitle: "Rank Distance Analysis",
       panelDistSub: "Compare your cumulative score against any target rank in the cohort.",
       panelNeedTitle: "Target Cumulative Calculator",
       panelNeedSub: "Enter your Student ID and desired cumulative percentage out of 4875 marks.",
       btnSearch: "Search Record",
       btnDist: "Calculate Distance",
-      btnNeed: "Calculate Required",
+      btnNeed: "Check Target",
       copyLink: "Copy Link",
       copied: "Copied!",
       printPdf: "Save PDF",
@@ -57,7 +56,7 @@
       yr2: "Second Year",
       yr3: "Third Year",
       yr4: "Fourth Year & Longitudinal Steps",
-      yr5: "Fifth Year Coursework (9 Subjects)",
+      yr5: "Fifth Year Final (8 Subjects)",
       rankLbl: "Rank",
       higherThan: "Higher Than",
       vsAvg: "Vs Average",
@@ -84,20 +83,20 @@
       botRes: "النيابات",
       botPred: "توقعات",
       heroSearchTitle: "نتائج وترتيب الطالب",
-      heroSearchSub: "استعرض درجات السنوات الخمس، تفاصيل أعمال خامسة، الترتيب التراكمي، والرسومات البيانية التفاعلية برقم الجلوس.",
+      heroSearchSub: "استعرض درجات السنوات الخمس، نتائج سنة خامسة النهائية، الترتيب التراكمي، والرسومات البيانية التفاعلية برقم الجلوس.",
       heroDistTitle: "كم أبتعد عن الترتيب",
       heroDistSub: "احسب فرق الدرجات الدقيق بين ترتيبك التراكمي الحالي والترتيب المستهدف داخل الدفعة.",
       heroNeedTitle: "كم أحتاج للهدف",
-      heroNeedSub: "احسب درجة سنة خامسة المطلوبة من 1245 (أعمال السنة + المتبقي) للوصول للنسبة التراكمية التي تريدها.",
+      heroNeedSub: "قارن درجتك النهائية في سنة خامسة (من 1245) والمجموع التراكمي (من 4875) بأي نسبة مئوية مستهدفة.",
       panelSearchTitle: "البحث عن سجل الطالب",
-      panelSearchSub: "أدخل رقم الجلوس لعرض بطاقات السنوات الخمس والرسومات التفاعلية المتوافقة مع الثيم.",
+      panelSearchSub: "أدخل رقم الجلوس لعرض تفاصيل الدرجات للسنوات الخمس والرسومات التفاعلية المتوافقة مع الثيم.",
       panelDistTitle: "تحليل المسافة عن الترتيب",
       panelDistSub: "قارن مجموعك التراكمي بأي ترتيب مستهدف في الدفعة.",
       panelNeedTitle: "حاسبة النسبة التراكمية المستهدفة",
       panelNeedSub: "أدخل رقم الجلوس والنسبة التراكمية المطلوبة من إجمالي 4875 درجة.",
       btnSearch: "عرض النتيجة",
       btnDist: "احسب الفرق",
-      btnNeed: "احسب المطلوب",
+      btnNeed: "تحقق من الهدف",
       copyLink: "نسخ الرابط",
       copied: "تم النسخ!",
       printPdf: "حفظ PDF",
@@ -106,7 +105,7 @@
       yr2: "السنة الثانية",
       yr3: "السنة الثالثة",
       yr4: "السنة الرابعة والمواد الطولية",
-      yr5: "أعمال السنة الخامسة (9 مواد)",
+      yr5: "السنة الخامسة (8 مواد)",
       rankLbl: "الترتيب",
       higherThan: "أعلى من",
       vsAvg: "عن المتوسط",
@@ -289,7 +288,7 @@
       } : mode === "distance" ? {
         ht: t("heroDistTitle"), hs: t("heroDistSub"),
         pt: t("panelDistTitle"), ps: t("panelDistSub"),
-        badge: "SCALE 4168 PTS", btn: t("btnDist"),
+        badge: "SCALE 4875 PTS", btn: t("btnDist"),
       } : {
         ht: t("heroSearchTitle"), hs: t("heroSearchSub"),
         pt: t("panelSearchTitle"), ps: t("panelSearchSub"),
@@ -386,19 +385,62 @@
         }
         const raw = rec.raw;
         const total = typeof raw.TOTAL === "number" ? raw.TOTAL : null;
-        const fifthWork = typeof raw["FIFTH YEAR WORK"] === "number" ? raw["FIFTH YEAR WORK"] : null;
-        if (total === null || fifthWork === null) {
+        const fifthScore = typeof raw["FIFTH YEAR"] === "number" ? raw["FIFTH YEAR"] : null;
+        if (total === null || fifthScore === null) {
           renderError("Student not found, incomplete grades, or invalid target percentage.");
           return;
         }
         const curMax = constants.CURRENT_TOTAL_MAX, workMax = constants.FIFTH_YEAR_WORK_MAX,
               fifthMax = constants.FIFTH_YEAR_TOTAL_MAX, remMax = constants.REMAINING_5TH_YEAR_MAX,
-              grandMax = constants.GRAND_TOTAL_MAX, first4Max = curMax - workMax;
+              grandMax = constants.GRAND_TOTAL_MAX, first4Max = grandMax - fifthMax;
         const currentPct = (total / curMax) * 100;
-        const first4Score = total - fifthWork;
+        const first4Score = total - fifthScore;
         const reqTotal = (tp / 100) * grandMax;
         const req5th = reqTotal - first4Score;
         const req5thPct = (req5th / fifthMax) * 100;
+
+        if (remMax <= 0) {
+          const diff = total - reqTotal;
+          const achieved = diff >= 0;
+          const deltaCls = achieved ? "delta-positive" : "delta-negative";
+          const deltaText = achieved
+            ? `Target Achieved (+${diff.toFixed(2)} pts)`
+            : `Short by ${Math.abs(diff).toFixed(2)} pts`;
+          const callout = achieved
+            ? `<div class="status-callout is-success">Target <strong class="tabular">${tp.toFixed(2)}%</strong> is achieved! Your final total (<strong class="tabular">${total.toFixed(2)} / ${grandMax}</strong>) meets or exceeds <strong class="tabular">${reqTotal.toFixed(2)}</strong> by <strong class="tabular">${diff.toFixed(2)}</strong> marks.</div>`
+            : `<div class="status-callout is-danger">Your final total (<strong class="tabular">${total.toFixed(2)} / ${grandMax}</strong>) is <strong class="tabular">${Math.abs(diff).toFixed(2)}</strong> marks short of <strong class="tabular">${tp.toFixed(2)}%</strong> (<strong class="tabular">${reqTotal.toFixed(2)}</strong>). That target required <strong class="tabular">${req5th.toFixed(2)} / ${fifthMax}</strong> (${req5thPct.toFixed(2)}%) in 5th year vs your earned <strong class="tabular">${fifthScore.toFixed(2)} / ${fifthMax}</strong>.</div>`;
+
+          resultsArea.innerHTML = `
+          <section class="panel apple-enter">
+            <div class="student-heading-row">
+              <h2 class="student-name" dir="auto">${esc(raw.NAME)}</h2>
+              <div class="report-actions">
+                <span class="mono-badge tabular">${total.toFixed(2)} / ${grandMax}</span>
+                <button type="button" class="btn-ghost" onclick="window.print()">${esc(t("printPdf"))}</button>
+              </div>
+            </div>
+            <div class="compare-grid">
+              <div class="compare-box"><span class="compare-label">Final Cumulative %</span><span class="compare-value tabular">${currentPct.toFixed(2)}%</span></div>
+              <div class="compare-delta ${deltaCls} tabular">${deltaText}</div>
+              <div class="compare-box"><span class="compare-label">Target Cumulative %</span><span class="compare-value tabular">${tp.toFixed(2)}%</span></div>
+            </div>
+            <div class="stat-strip">
+              <div class="stat-item"><span class="stat-label">Final 5th Year Earned</span><span class="stat-value tabular">${fifthScore.toFixed(2)} / ${fifthMax}</span></div>
+              <div class="stat-item"><span class="stat-label">5th Year Needed for Target</span><span class="stat-value is-accent tabular">${req5th.toFixed(2)} / ${fifthMax}</span></div>
+              <div class="stat-item"><span class="stat-label">Gap to Target</span><span class="stat-value tabular" style="color:${achieved ? "#10b981" : "#ef4444"};">${achieved ? "+" : ""}${diff.toFixed(2)}</span></div>
+              <div class="stat-item"><span class="stat-label">Years 1 to 4 + Steps</span><span class="stat-value tabular">${first4Score.toFixed(2)} / ${first4Max}</span></div>
+            </div>
+            ${callout}
+            <figure class="chart-figure"><figcaption class="chart-caption">5th Year &amp; Overall Degree Breakdown</figcaption><canvas id="canvasNeed"></canvas></figure>
+          </section>`;
+
+          window.drawRemaining5thYearPlot(document.getElementById("canvasNeed"), {
+            fifthWork: fifthScore, currentTotal: total, requiredRemaining: null, targetPercentage: tp,
+            workMax: fifthMax, fifthTotalMax: fifthMax, remMax: 0, currentTotalMax: grandMax, grandTotalMax: grandMax,
+          });
+          return;
+        }
+
         const reqRem = reqTotal - total;
         const reqRemPct = (reqRem / remMax) * 100;
         const maxPossiblePct = ((total + remMax) / grandMax) * 100;
@@ -432,7 +474,7 @@
           </div>
           <div class="stat-strip">
             <div class="stat-item"><span class="stat-label">Full 5th Year Needed</span><span class="stat-value is-accent tabular">${req5th.toFixed(2)} (${req5thPct.toFixed(2)}%)</span></div>
-            <div class="stat-item"><span class="stat-label">5th Work Earned</span><span class="stat-value tabular">${fifthWork.toFixed(2)} / ${workMax}</span></div>
+            <div class="stat-item"><span class="stat-label">5th Work Earned</span><span class="stat-value tabular">${fifthScore.toFixed(2)} / ${workMax}</span></div>
             <div class="stat-item"><span class="stat-label">Remaining Needed</span><span class="stat-value tabular">${reqRem.toFixed(2)} / ${remMax}</span></div>
             <div class="stat-item"><span class="stat-label">Years 1 to 4</span><span class="stat-value tabular">${first4Score.toFixed(2)} / ${first4Max}</span></div>
           </div>
@@ -441,7 +483,7 @@
         </section>`;
 
         window.drawRemaining5thYearPlot(document.getElementById("canvasNeed"), {
-          fifthWork, currentTotal: total, requiredRemaining: reqRem, targetPercentage: tp,
+          fifthWork: fifthScore, currentTotal: total, requiredRemaining: reqRem, targetPercentage: tp,
           workMax, fifthTotalMax: fifthMax, remMax, currentTotalMax: curMax, grandTotalMax: grandMax,
         });
         return;
@@ -460,7 +502,9 @@
           renderError("Student not found, incomplete grades, or invalid target rank.");
           return;
         }
-        const currentRank = valid_totals.filter((v) => v > currentScore).length + 1;
+        const currentRank = typeof raw["TOTAL RANK"] === "number"
+          ? raw["TOTAL RANK"]
+          : valid_totals.filter((v) => v > currentScore).length + 1;
         const targetScore = sortedScores[targetRank - 1];
         const pointsNeeded = Math.round((targetScore - currentScore) * 100) / 100;
         let deltaCls = "delta-neutral", deltaTxt = "At Target Rank", callout = `<div class="status-callout is-success">Matched at target rank <strong class="tabular">#${targetRank}</strong>.</div>`;
@@ -495,9 +539,14 @@
       const raw = rec.raw;
       const ranks = rec.ranks;
       const total = typeof raw.TOTAL === "number" ? raw.TOTAL : null;
-      const fifthWork = typeof raw["FIFTH YEAR WORK"] === "number" ? raw["FIFTH YEAR WORK"] : null;
+      const fifthScore = raw["FIFTH YEAR"];
+      const fifthNum = typeof fifthScore === "number" ? fifthScore : null;
       const totalRank = typeof raw["TOTAL RANK"] === "number" ? raw["TOTAL RANK"] : null;
       const percentile = total !== null ? Math.round((valid_totals.filter((v) => v < total).length / valid_totals.length) * 100) : null;
+      const fmtOrdinal = (n) => {
+        const s = ["th", "st", "nd", "rd"], v = n % 100;
+        return n + (s[(v - 20) % 10] || s[v] || s[0]);
+      };
       const pctDisp = typeof raw.PERCENTAGE === "number" ? `${(raw.PERCENTAGE <= 1 ? raw.PERCENTAGE * 100 : raw.PERCENTAGE).toFixed(2)}%` : "-";
       const dispMap = constants.SUBJECT_DISPLAY_MAP;
       const isAr = getLang() === "ar";
@@ -551,10 +600,10 @@
         scoreRow("Professionalism", raw["PROFESSIONALISM"], YEAR_MAXES["PROFESSIONALISM"], "y4"),
         scoreRow("Research", raw["RESEARCH"], YEAR_MAXES["RESEARCH"], "y4"),
 
-        groupRow(isAr ? "أعمال السنة الخامسة (9 مواد)" : "Fifth Year Coursework (9 Subjects)"),
+        groupRow(isAr ? "السنة الخامسة (8 مواد)" : "Fifth Year Final (8 Subjects)"),
         ...Object.keys(dispMap).map((k) => scoreRow(dispMap[k], raw[k], YEAR_MAXES[k], "y5")),
-        scoreRow(isAr ? "إجمالي أعمال خامسة" : "Fifth Year Work Total", fifthWork, YEAR_MAXES["FIFTH YEAR WORK"], "y5", true),
-        rankRow(isAr ? "ترتيب أعمال خامسة" : "Fifth Year Work Rank", raw["FIFTH YEAR WORK RANK"], "y5"),
+        scoreRow(isAr ? "إجمالي سنة خامسة" : "Fifth Year Total", fifthScore, YEAR_MAXES["FIFTH YEAR"], "y5", true),
+        rankRow(isAr ? "ترتيب سنة خامسة" : "Fifth Year Rank", raw["FIFTH YEAR RANK"], "y5"),
 
         groupRow(isAr ? "الملخص التراكمي النهائي" : "Cumulative Summary"),
         scoreRow(isAr ? "المجموع الكلي" : "Total Score", total, constants.CURRENT_TOTAL_MAX, "tot", true),
@@ -566,7 +615,7 @@
         `<tr class="apple-total-row">
           <td><div class="apple-subj-cell"><span class="apple-dot tot"></span><span>${isAr ? "الترتيب التراكمي العام" : "Total Class Rank"}</span></div></td>
           <td class="apple-score-cell tabular">${totalRank !== null ? `#${totalRank}` : "-"}</td>
-          <td class="apple-bar-cell">${percentile !== null ? `<span class="apple-rank-chip">${percentile}th %ile</span>` : "-"}</td>
+          <td class="apple-bar-cell">${percentile !== null ? `<span class="apple-rank-chip">${fmtOrdinal(percentile)} %ile</span>` : "-"}</td>
         </tr>`,
       ].join("");
 
@@ -591,7 +640,7 @@
         ["SECOND YEAR RANK C", "SECOND YEAR"],
         ["THIRD YEAR RANK C", "THIRD YEAR"],
         ["FOURTH YEAR RANK C", "FOURTH YEAR"],
-        ["FIFTH YEAR WORK RANK C", "5TH YEAR WORK"],
+        ["FIFTH YEAR RANK C", "5TH YEAR"],
       ];
       const rankPts = rankCols.filter(([c]) => typeof ranks[c] === "number").map(([c, l]) => ({ label: l, val: ranks[c] }));
 
@@ -618,8 +667,8 @@
           <div class="stat-item"><span class="stat-label">Total Rank</span><span class="stat-value is-accent tabular">${totalRank !== null ? "#" + totalRank : "-"}</span></div>
           <div class="stat-item"><span class="stat-label">Percentage</span><span class="stat-value tabular">${pctDisp}</span></div>
           <div class="stat-item"><span class="stat-label">Total (of ${constants.CURRENT_TOTAL_MAX})</span><span class="stat-value tabular">${total !== null ? total.toFixed(2) : "-"}</span></div>
-          <div class="stat-item"><span class="stat-label">5th Work (of ${constants.FIFTH_YEAR_WORK_MAX})</span><span class="stat-value tabular">${fifthWork !== null ? fifthWork.toFixed(2) : "-"}</span></div>
-          ${percentile !== null ? `<div class="stat-item"><span class="stat-label">Class Percentile</span><span class="stat-value tabular">${percentile}th</span></div>` : ""}
+          <div class="stat-item"><span class="stat-label">5th Year (of ${constants.FIFTH_YEAR_TOTAL_MAX})</span><span class="stat-value tabular" dir="auto">${fifthNum !== null ? fifthNum.toFixed(2) : esc(fifthScore ?? "-")}</span></div>
+          ${percentile !== null ? `<div class="stat-item"><span class="stat-label">Class Percentile</span><span class="stat-value tabular">${fmtOrdinal(percentile)}</span></div>` : ""}
         </div>
         <h3 class="section-heading" style="margin-top:22px;">${esc(t("academicBreakdown"))}</h3>
         ${breakdownTableHtml}
@@ -627,14 +676,14 @@
       <section class="charts-stack apple-enter" style="margin-top:18px;">
         ${total !== null ? `<figure class="chart-figure"><figcaption class="chart-caption">Student Score Distribution</figcaption>${compareStripHtml}<canvas id="canvasHist"></canvas></figure>` : ""}
         ${rankPts.length ? `<figure class="chart-figure"><figcaption class="chart-caption">Cumulative Rank Progress</figcaption><canvas id="canvasRank"></canvas></figure>` : ""}
-        ${fifthWork !== null ? `<figure class="chart-figure"><figcaption class="chart-caption">5th Year &amp; Remaining Marks Analysis</figcaption><canvas id="canvasRemaining"></canvas></figure>` : ""}
+        ${fifthNum !== null ? `<figure class="chart-figure"><figcaption class="chart-caption">5th Year &amp; Overall Degree Breakdown</figcaption><canvas id="canvasRemaining"></canvas></figure>` : ""}
       </section>`;
 
       if (total !== null) window.drawScoreDistribution(document.getElementById("canvasHist"), valid_totals, total, constants.CURRENT_TOTAL_MAX);
       if (rankPts.length) window.drawRankProgress(document.getElementById("canvasRank"), rankPts);
-      if (fifthWork !== null) {
+      if (fifthNum !== null) {
         window.drawRemaining5thYearPlot(document.getElementById("canvasRemaining"), {
-          fifthWork, currentTotal: total,
+          fifthWork: fifthNum, currentTotal: total,
           workMax: constants.FIFTH_YEAR_WORK_MAX, fifthTotalMax: constants.FIFTH_YEAR_TOTAL_MAX,
           remMax: constants.REMAINING_5TH_YEAR_MAX, currentTotalMax: constants.CURRENT_TOTAL_MAX, grandTotalMax: constants.GRAND_TOTAL_MAX,
         });

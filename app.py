@@ -12,16 +12,15 @@ from flask import Flask, render_template, request
 app = Flask(__name__)
 
 FIRST_FOUR_YEARS_MAX = 3630
-FIFTH_YEAR_WORK_MAX = 538
+FIFTH_YEAR_WORK_MAX = 1245
 FIFTH_YEAR_TOTAL_MAX = 1245
-REMAINING_5TH_YEAR_MAX = FIFTH_YEAR_TOTAL_MAX - FIFTH_YEAR_WORK_MAX  # 707
-CURRENT_TOTAL_MAX = FIRST_FOUR_YEARS_MAX + FIFTH_YEAR_WORK_MAX        # 4168
+REMAINING_5TH_YEAR_MAX = 0
+CURRENT_TOTAL_MAX = FIRST_FOUR_YEARS_MAX + FIFTH_YEAR_TOTAL_MAX       # 4875
 GRAND_TOTAL_MAX = FIRST_FOUR_YEARS_MAX + FIFTH_YEAR_TOTAL_MAX         # 4875
 
 SUBJECT_DISPLAY_MAP = {
     'OB/GYN (امراض النسا والتوليد)':         'OB/GYN',
     'PEDIATRICS (الاطفال)':                  'Pediatrics',
-    'PEDIATRIC SURGERY (جراحة الاطفال)':     'Pediatric Surgery',
     'ORTHOPEDICS (جراحة العظام)':            'Orthopedics',
     'ANESTHESIA & ICU (التخدير والطب الحرج)': 'Anesthesia & ICU',
     'OPHTHALMOLOGY (طب وجراحة العين)':       'Ophthalmology',

@@ -46,7 +46,7 @@ def build_data_json():
             "SECOND YEAR RANK C": clean_val(row.get("SECOND YEAR RANK C")),
             "THIRD YEAR RANK C": clean_val(row.get("THIRD YEAR RANK C")),
             "FOURTH YEAR RANK C": clean_val(row.get("FOURTH YEAR RANK C")),
-            "FIFTH YEAR WORK RANK C": clean_val(row.get("FIFTH YEAR WORK RANK C")),
+            "FIFTH YEAR RANK C": clean_val(row.get("FIFTH YEAR RANK C")),
         }
 
     students = {}
@@ -61,7 +61,7 @@ def build_data_json():
             cleaned[k.strip()] = clean_val(v)
         tot = cleaned.get("TOTAL")
         if isinstance(tot, (int, float)):
-            valid_totals.append(round(float(tot), 2))
+            valid_totals.append(round(float(tot), 4))
         students[sid] = {
             "raw": cleaned,
             "ranks": sheet2_map.get(sid, {}),

@@ -597,6 +597,51 @@
       drawLegendGrid(ctx, legendItems, padL + pw / 2, barY + barH + 52, pw, theme);
     };
 
+    if (remMax <= 0) {
+      const fLost = Math.max(0, fifthTotalMax - fifthWork);
+      const passLine = 0.6 * fifthTotalMax;
+      const passColor = theme.isDark ? "#cbd5e1" : "#334155";
+      const segs1 = [
+        { val: fifthWork, color: "#14b8a6" },
+        { val: fLost, color: "#f87171" },
+      ];
+      const leg1 = [
+        { color: "#14b8a6", text: `5th Year Earned: ${fifthWork.toFixed(2)}` },
+        { color: "#f87171", text: `5th Year Lost: ${fLost.toFixed(2)}` },
+        { color: passColor, line: true, text: `60% Pass (${Math.round(passLine)})` },
+      ];
+      drawBarPanel(
+        14, fifthTotalMax, segs1, { val: passLine, color: passColor },
+        `5th Year Final: ${fifthWork.toFixed(2)} / ${fifthTotalMax} (${((fifthWork / fifthTotalMax) * 100).toFixed(2)}%)`,
+        `Marks (out of ${fifthTotalMax})`, leg1
+      );
+
+      if (hasTotal) {
+        const totLost = Math.max(0, grandTotalMax - currentTotal);
+        const segs2 = [
+          { val: currentTotal, color: "#22c55e" },
+          { val: totLost, color: "#f87171" },
+        ];
+        const leg2 = [
+          { color: "#22c55e", text: `Final Cumulative Total: ${currentTotal.toFixed(2)} / ${grandTotalMax}` },
+          { color: "#f87171", text: `Total Lost: ${totLost.toFixed(2)}` },
+        ];
+        let marker2 = null;
+        if (targetPercentage !== null && !isNaN(targetPercentage)) {
+          const targetMarks = (targetPercentage / 100) * grandTotalMax;
+          const tCol = theme.isDark ? "#c084fc" : "#7e22ce";
+          marker2 = { val: targetMarks, color: tCol };
+          leg2.push({ color: tCol, line: true, text: `Target ${targetPercentage.toFixed(2)}% (${targetMarks.toFixed(1)})` });
+        }
+        drawBarPanel(
+          228, grandTotalMax, segs2, marker2,
+          `Overall 5-Year Degree: ${currentTotal.toFixed(2)} / ${grandTotalMax} (${((currentTotal / grandTotalMax) * 100).toFixed(2)}%)`,
+          `Marks (out of ${grandTotalMax})`, leg2
+        );
+      }
+      return;
+    }
+
     const workLost = Math.max(0, workMax - fifthWork);
     const segs1 = [
       { val: fifthWork, color: "#14b8a6" },
