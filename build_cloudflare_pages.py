@@ -68,13 +68,6 @@ def build_data_json():
         }
         order.append(sid)
 
-    honors_eligible = sum(
-        1 for s in students.values() if s["raw"].get("HONORS") == "مستحق لمرتبة الشرف"
-    )
-    excellent_disqualified = sum(
-        1 for s in students.values() if s["raw"].get("HONORS") == "غير مستحق (رسوب سابق)"
-    )
-
     payload = {
         "constants": {
             "CURRENT_TOTAL_MAX": CURRENT_TOTAL_MAX,
@@ -88,8 +81,6 @@ def build_data_json():
             "total_students": len(sheet1_df),
             "ranked_students": len(valid_totals),
             "top_total": round(max(valid_totals), 2) if valid_totals else 0,
-            "honors_eligible": honors_eligible,
-            "excellent_disqualified": excellent_disqualified,
         },
         "valid_totals": valid_totals,
         "order": order,
